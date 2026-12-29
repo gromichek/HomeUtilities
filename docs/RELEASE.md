@@ -37,6 +37,10 @@ build output when a step fails; the full logs are in `release\work\` (`android.l
 **Known errors**
 - `"java.exe" exited with code 2` while signing (Android): the password file has one line — it needs the password on
   **two** lines, see [SIGNING.md](SIGNING.md).
+- **Chinese characters or empty boxes instead of icons** on the phone: the build left the icon font out without an error (known
+  MAUI bug, dotnet/maui #23364, an incremental build). Close Visual Studio, delete `src\HomeUtilities.App\bin` and `obj`, build again and
+  install **over** the app (do not uninstall it, that deletes the data on the phone). The release script cleans the Android `obj` itself and stops
+  when the font is not in the APK.
 - `NU1102 … Microsoft.NETCore.App.Runtime.Mono.win-x64` (Windows): an old script that used `-r win-x64` — `git pull`.
 - After a **Visual Studio update** (2026-12-29): `XA5300 The Android SDK directory could not be found` together with `NETSDK1005 Assets file … doesn't
   have a target for 'net10.0-windows…'`. What helped, roughly in this order: remove the .NET versions that are no longer supported, run
