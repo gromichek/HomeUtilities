@@ -1,5 +1,6 @@
 using HomeUtilities.Core;
 using HomeUtilities.Core.Abstractions;
+using HomeUtilities.Core.Billing;
 using HomeUtilities.Core.Charges;
 using HomeUtilities.Core.Common;
 using HomeUtilities.Core.Equalized;
@@ -19,10 +20,16 @@ public sealed class EqualizedSettlementService(
     IEqualizedPlanStore plans, IBillStore bills, IChargeInputLoader loader, IClock clock)
 {
     /// <summary>The report of the contract for the months up to the current one.</summary>
-    public async Task<EqualizedReport> LoadAsync(Guid contractId, CancellationToken ct = default)
+    public Task<EqualizedReport> LoadAsync(Guid contractId, CancellationToken ct = default) => LoadAsync(contractId, null, ct);
+
+    /// <summary>Like <see cref="LoadAsync(Guid, CancellationToken)"/>, for a caller that has read the contract's bills already.</summary>
+    /// <param name="contractId">The equalized contract.</param>
+    /// <param name="knownBills">What <see cref="IBillStore.ListByContractAsync"/> returned; null = read them here.</param>
+    /// <param name="ct">Cancels the reads.</param>
+    public async Task<EqualizedReport> LoadAsync(Guid contractId, IReadOnlyList<Bill>? knownBills, CancellationToken ct = default)
     {
         var planList = await plans.ListByContractAsync(contractId, ct);
-        var billList = await bills.ListByContractAsync(contractId, ct);
+        var billList = knownBills ?? await bills.ListByContractAsync(contractId, ct);
         var current = YearMonth.From(clock.Today);
         var (from, to) = EqualizedSettlement.Range(planList, billList, current);
 

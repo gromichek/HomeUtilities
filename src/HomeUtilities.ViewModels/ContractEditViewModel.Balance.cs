@@ -87,25 +87,14 @@ public sealed partial class ContractEditViewModel
 
     public bool HasNoPayments => PaymentRows.Count == 0;
 
-    /// <summary>Re-reads the balance and the latest payments of the contract.</summary>
-    private async Task LoadBalanceAsync()
+    /// <summary>The balance and the latest payments of the contract.</summary>
+    private void LoadBalance(ContractMoney money)
     {
-        if (IsNew)
-        {
-            _balance = new Balance(0m, 0m, 0m);
-            _unallocated = 0m;
-            _recentPayments = [];
-        }
-        else
-        {
-            var bills = await _billStore.ListByContractAsync(_contract.Id);
-            var payments = await _paymentStore.ListByContractAsync(_contract.Id);
-            _balance = ContractBalance.Of(_contract.Id, bills, payments, _clock.Today);
-            _unallocated = payments
-                .Where(p => p.ContractId == _contract.Id)
-                .Sum(p => Math.Max(0m, PaymentRules.Unallocated(p)));
-            _recentPayments = [.. payments.OrderByDescending(p => p.PaidOn).ThenByDescending(p => p.CreatedAt).Take(PaymentsShown)];
-        }
+        _balance = ContractBalance.Of(_contract.Id, money.Bills, money.Payments, _clock.Today);
+        _unallocated = money.Payments
+            .Where(p => p.ContractId == _contract.Id)
+            .Sum(p => Math.Max(0m, PaymentRules.Unallocated(p)));
+        _recentPayments = [.. money.Payments.OrderByDescending(p => p.PaidOn).ThenByDescending(p => p.CreatedAt).Take(PaymentsShown)];
 
         RebuildBalance();
     }
