@@ -7,6 +7,7 @@ Maintained by the project lead only (coding sessions do not edit it). Statuses: 
 
 | Task | Title | Status | PR | Notes |
 |---|---|---|---|---|
+| T-059 | Test mode: the Windows app on separate data, without sync | Ready 2026-12-29 | — | First step of moving coding sessions to the owner's PC (live UI checks). Then: large test data + timing measurements, then the speed fixes below. |
 
 ## Done
 
