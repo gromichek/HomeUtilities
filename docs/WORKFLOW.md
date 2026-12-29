@@ -36,7 +36,7 @@
   HomeUtilities.
 - **Android: only an emulator.** Never install a build on the owner's phone or tablet: it has the same application id and would replace the app with
   his real data. Only the virtual device `HomeUtilitiesTest` (T-064, `scripts\run-test-android.ps1`), named in every `adb` command (`-s`); the
-  owner's other emulators may hold his data. **Every task that changes a screen or navigation is checked there too**, once T-064 is merged.
+  owner's other emulators may hold his data. **Every task that changes a screen or navigation is checked there too.**
 - The owner cannot use the PC during UI checks: say beforehand roughly how long they take.
 - Python is installed on the owner's PC and may be used for helper scripts; the app, its tests and `scripts/` do not depend on it.
 
