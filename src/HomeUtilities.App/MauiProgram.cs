@@ -122,6 +122,13 @@ public static class MauiProgram
         builder.Services.AddSingleton<IImageProcessor, ImageProcessor>();
         builder.Services.AddHomeUtilitiesData(appPaths.DatabasePath, appPaths.AttachmentsFolder);
         builder.Services.AddSingleton<AppShell>();
+#if WINDOWS
+        // Timing runs (T-060, test mode only): count SQL commands and database contexts. Normal mode registers nothing.
+        if (location.PerfRepeat is not null)
+        {
+            Services.Perf.PerfCounters.Register(builder.Services);
+        }
+#endif
         builder.Services.AddSingleton<IThemeService, ThemeService>();
         builder.Services.AddSingleton<LayoutModeService>();
         builder.Services.AddSingleton<ILayoutModeService>(sp => sp.GetRequiredService<LayoutModeService>());
@@ -286,9 +293,9 @@ public static class MauiProgram
 #endif
 
         var app = builder.Build();
-        if (location.FillSampleData)
+        if (location.FillSampleData || location.FillLargeData)
         {
-            FillSampleData(app.Services, errorLog);
+            FillSampleData(app.Services, errorLog, location.FillLargeData);
         }
 
         return app;
@@ -296,14 +303,21 @@ public static class MauiProgram
 
     // Test mode only (T-059): before the first window, so that the pages show the data at once; nothing happens when there
     // are properties. Off the UI thread, like the restore above.
-    private static void FillSampleData(IServiceProvider services, IErrorLog errorLog)
+    private static void FillSampleData(IServiceProvider services, IErrorLog errorLog, bool large)
     {
         try
         {
             Task.Run(async () =>
             {
                 await services.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
-                await services.GetRequiredService<ISampleDataGenerator>().FillAsync();
+                if (large)
+                {
+                    AppDataLocation.Current.DataFilled = await services.GetRequiredService<HomeUtilities.Data.Sample.LargeSampleDataGenerator>().FillAsync();
+                }
+                else
+                {
+                    AppDataLocation.Current.DataFilled = await services.GetRequiredService<ISampleDataGenerator>().FillAsync();
+                }
             }).GetAwaiter().GetResult();
         }
         catch (Exception ex)

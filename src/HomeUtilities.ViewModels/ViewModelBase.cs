@@ -51,6 +51,12 @@ public abstract partial class ViewModelBase : ObservableObject, IRecipient<Langu
     /// <summary>The clock of the reload gates (a new day reloads).</summary>
     public static IClock? GateClock { get; set; }
 
+    /// <summary>
+    /// Set only by a timing run (T-060): called when a load or a command handler starts; the result is disposed when it ends.
+    /// Null otherwise.
+    /// </summary>
+    public static Func<IDisposable>? Activity { get; set; }
+
     private ReloadGate? _reloadGate;
 
     public virtual Task OnAppearingAsync() => Task.CompletedTask;
@@ -111,6 +117,7 @@ public abstract partial class ViewModelBase : ObservableObject, IRecipient<Langu
     {
         ArgumentNullException.ThrowIfNull(load);
 
+        using var activity = Activity?.Invoke();
         var token = BeginLoad();
         var watch = PerformanceLog.Start();
 
@@ -198,6 +205,7 @@ public abstract partial class ViewModelBase : ObservableObject, IRecipient<Langu
     {
         ArgumentNullException.ThrowIfNull(action);
 
+        using var activity = Activity?.Invoke();
         try
         {
             await action();

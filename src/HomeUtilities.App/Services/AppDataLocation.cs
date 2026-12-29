@@ -16,6 +16,7 @@ public sealed class AppDataLocation
     private const string FolderVariable = "HOMEUTILITIES_TEST_DATA";
     private const string SampleVariable = "HOMEUTILITIES_TEST_SAMPLE";
     private const string LanguageVariable = "HOMEUTILITIES_TEST_LANGUAGE";
+    private const string PerfVariable = "HOMEUTILITIES_TEST_PERF";
 
     // scripts/run-test-app.ps1 deletes only a folder that holds this file.
     private const string MarkerFileName = ".homeutilities-test-data";
@@ -43,10 +44,19 @@ public sealed class AppDataLocation
     /// <summary>Test mode only: fill an empty database with sample data at start.</summary>
     public bool FillSampleData => IsTest && Environment.GetEnvironmentVariable(SampleVariable) == "1";
 
+    /// <summary>Test mode only: fill an empty database with the large data set for timing runs (T-060).</summary>
+    public bool FillLargeData => IsTest && Environment.GetEnvironmentVariable(SampleVariable) == "large";
+
+    /// <summary>A timing run (T-060): how often each step is run; null when nothing is measured, always in normal mode.</summary>
+    public int? PerfRepeat => PerfRule.Repeat(IsTest ? DataModeKind.Test : DataModeKind.Normal, Environment.GetEnvironmentVariable(PerfVariable));
+
     /// <summary>Test mode only: the language asked for, or null.</summary>
     public string? Language => IsTest && Environment.GetEnvironmentVariable(LanguageVariable) is "en" or "ru"
         ? Environment.GetEnvironmentVariable(LanguageVariable)
         : null;
+
+    /// <summary>Set when the test data was created in this run.</summary>
+    public bool DataFilled { get; set; }
 
     public ISettingsStore CreateSettingsStore() =>
         IsTest ? new JsonSettingsStore(Path.Combine(TestFolder, "preferences.json")) : new PreferencesSettingsStore();

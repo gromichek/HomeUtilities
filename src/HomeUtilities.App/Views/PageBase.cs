@@ -25,6 +25,7 @@ public abstract class PageBase : ContentPage
         base.OnAppearing();
         if (BindingContext is ViewModelBase vm)
         {
+            using var activity = ViewModelBase.Activity?.Invoke(); // timing runs only (T-060)
             await vm.OnAppearingAsync();
         }
     }
