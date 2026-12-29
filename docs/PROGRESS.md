@@ -8,10 +8,11 @@ Maintained by the project lead only (coding sessions do not edit it). Statuses: 
 | Task | Title | Status | PR | Notes |
 |---|---|---|---|---|
 | — | ReadyToRun in the Windows release; no timing lines in the real app | 2026-12-29 (lead) | Owner decision. `PublishReadyToRun=true` in `publish-release.ps1` (start 3.8 → 2.4 s in T-060); `PerformanceLog.Sink` is set in test mode only. |
+| T-063 | Changing the language changes every screen at once | 2026-12-29, #368 | The culture was set inside the async flow of the tap and dropped with it; `LanguageService` now applies it from a posted UI callback without that flow. Checked by the session on Windows and the emulator. Collected: Settings card «Импорты» cuts its subtitle at 1400 px; English Overview writes 12/29/2026 while the guide says dd.MM.yyyy. |
 | T-064 | Android emulator for the sessions, first check of T-061 | 2026-12-29, #366 | `scripts/run-test-android.ps1`, device `HomeUtilitiesTest` (API 36, no Google services). T-061 works on Android; fixed: help text size after a rotation, section left at its end came back 48 dp short (`ScrollEnd`). Lead: a photo or note without a value stays on the Readings card only on the same day. Collected, not examined: payment editor, «Распределить автоматически» does not reduce an allocation above the amount; darker block at the right end of the landscape toolbar. |
 | T-061 | Keep the pages of the menu sections | 2026-12-29, #361 | Section pages are not registered in DI, so Shell keeps them. Return to a section: 0 SQL, warm 215–528 → 61–265 ms (`docs/perf/T-061.md`). First opening of Readings +76 ms and of the biggest contract +125 ms (cause unknown; look again after T-062). Tests no longer depend on the PC's number format. On `ru-RU`, `ORDER BY` a decimal column in SQL throws in the EF Core SQLite collation: keep sorting decimals in memory. Owner 2026-12-29: new version in use, no problems so far (final word after a few days). |
-| T-063 | Changing the language changes every screen at once | Ready 2026-12-29 | — | Older bug, more visible since T-061: mixed languages until a restart. May be done before T-062. |
-| T-062 | The contract editor reads its data once | Ready 2026-12-29 (start after T-061 is tested) | — | Baseline: 61 / 91 SQL per opening, UI blocked 0.37 / 0.55 s. Opens complete as today, no thread change. |
+| T-065 | Supplier account dialog, "Mark as paid" in Charges, kind of meter in the history | Ready 2026-12-29 | — | Owner's wishes from daily use: the whole month on the Charges screen. Independent of T-062. |
+| T-062 | The contract editor reads its data once | Ready 2026-12-29 | — | Baseline: 61 / 91 SQL per opening, UI blocked 0.37 / 0.55 s. Opens complete as today, no thread change. |
 
 ## Done
 
