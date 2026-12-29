@@ -20,6 +20,17 @@
 6. Owner pulls `main` in Visual Studio, tests, reports results. Bugs become new tasks;
    a broken merge is reverted.
 
+## Coding sessions on the owner's PC (owner 2026-12-29; after the owner tested T-059)
+- They work in a **second clone** (not the owner's own folder, not in OneDrive). GitHub stays for PRs, CI and history.
+- Set up once in that clone: `New-Item src\HomeUtilities.App\testonly.marker`. Builds of the clone then refuse to start on
+  the real data. No `secrets.json` and no `signing.props` there; releases are built in the owner's folder.
+- Start the app **only** with `scripts\run-test-app.ps1` (`-Sample -Language ru` = invented data, `-NoBuild` = last build,
+  `-Reset` = start over). The window shows TEST.
+- Never open, copy or change `%LocalAppData%\HomeUtilities.App`. Screenshots are taken only of the TEST window.
+- UI tasks: look at the changed screens in the test app before the PR and say in the PR what was seen.
+- The owner cannot use the PC during UI checks: say beforehand roughly how long they take.
+- Python is installed on the owner's PC and may be used for helper scripts; the app, its tests and `scripts/` do not depend on it.
+
 ## Who fixes what (owner decisions 2026-10-24, 2026-11-02)
 - **Trivial blockers** of a PR (missing `using`, a test broken by merging two parallel PRs, a typo): the lead
   fixes them directly on the PR branch.
