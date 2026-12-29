@@ -116,6 +116,10 @@ are checked by you, in the XAML and the layout code:
   The Windows target is built by CI (`.github/workflows/ci.yml`). Mention in the PR what you could not
   build locally.
 
+- **On the owner's PC** start the app only through `scripts/run-test-app.ps1` (test mode, T-059): every other build opens the
+  owner's real, synced data. Rules: `docs/WORKFLOW.md`, "Coding sessions on the owner's PC". Python is available there for
+  helper scripts, but nothing in the repository may depend on it.
+
 ## Privacy — this repository is PUBLIC
 
 - Never commit real personal data: names, addresses, customer/account numbers, meter serial numbers,
