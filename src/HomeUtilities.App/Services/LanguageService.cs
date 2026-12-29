@@ -30,9 +30,27 @@ public sealed class LanguageService : ILanguageService
         }
 
         CurrentLanguage = code;
-        Apply(code);
         _settings.SetString(PreferenceKey, code);
-        WeakReferenceMessenger.Default.Send(new LanguageChangedMessage(code));
+        ApplyOnUiThread();
+    }
+
+    // The culture of a thread belongs to the running async flow (T-063): set here directly, it is dropped again when the
+    // calling command ends, and the UI thread keeps the old language. A callback posted to the UI thread without the flow of
+    // the caller changes the culture of the thread itself, so everything started from it later has it too. The message goes
+    // out only then, so the view models read the new texts. Not MainThread.BeginInvokeOnMainThread: on the UI thread it runs
+    // the action inline, still inside the caller's flow.
+    private void ApplyOnUiThread()
+    {
+        var dispatcher = Application.Current?.Dispatcher
+            ?? throw new InvalidOperationException("The language can be changed only while the app runs.");
+        using (ExecutionContext.SuppressFlow())
+        {
+            dispatcher.Dispatch(() =>
+            {
+                Apply(CurrentLanguage);
+                WeakReferenceMessenger.Default.Send(new LanguageChangedMessage(CurrentLanguage));
+            });
+        }
     }
 
     private static string DetectSystemLanguage() =>
