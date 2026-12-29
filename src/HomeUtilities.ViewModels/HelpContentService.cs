@@ -153,7 +153,7 @@ public sealed partial class HelpContentService : IHelpContentService
             <html{themeAttribute}>
             <head>
             <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+            <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5">
             <meta name="color-scheme" content="light dark">
             <style>{Css}</style>
             </head>
