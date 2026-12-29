@@ -1852,4 +1852,6 @@
   <data name="CardSummaryRepairFound" xml:space="preserve"><value>найдено: {0}</value></data>
   <data name="CardSummaryAutoOn" xml:space="preserve"><value>{0} · хранить {1}</value></data>
   <data name="CardSummaryAutoOff" xml:space="preserve"><value>выключено</value></data>
+  <data name="TestModeWindowTitle" xml:space="preserve"><value>{0} — TEST</value></data>
+  <data name="TestModeStrip" xml:space="preserve"><value>TEST · тестовые данные: {0}</value></data>
 </root>

@@ -29,6 +29,14 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
+        // First of all: the data folder. A refused test mode ends the process here, before anything is read or written.
+        var location = AppDataLocation.Current;
+        var settings = location.CreateSettingsStore();
+        if (location.Language is { } testLanguage)
+        {
+            settings.SetString(LanguageService.PreferenceKey, testLanguage);
+        }
+
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
@@ -131,7 +139,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IClipboardService, ClipboardService>();
         builder.Services.AddSingleton<SnackbarService>();
         builder.Services.AddSingleton<ISnackbarService>(sp => sp.GetRequiredService<SnackbarService>());
-        builder.Services.AddSingleton<ISettingsStore, PreferencesSettingsStore>();
+        builder.Services.AddSingleton(settings);
         builder.Services.AddSingleton<ReminderSettingsStore>();
         builder.Services.AddSingleton<ReminderScheduler>();
         builder.Services.AddSingleton<NotificationTapHandler>();
@@ -152,7 +160,8 @@ public static class MauiProgram
         builder.Services.AddTransient<OverviewViewModel>();
         // Sync (T-030): Google account + hidden Drive folder. Client ids come from the embedded secrets.json (absent in CI).
         builder.Services.AddSingleton(TimeProvider.System);
-        builder.Services.AddSingleton(SyncSecrets.Load());
+        // Test mode has no cloud: no client ids ("not configured") and a storage that only fails.
+        builder.Services.AddSingleton(location.IsTest ? GoogleOAuthOptions.Empty : SyncSecrets.Load());
         builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(30) });
         builder.Services.AddSingleton<GoogleTokenClient>();
         builder.Services.AddSingleton<IUrlOpener, UrlOpener>();
@@ -173,7 +182,15 @@ public static class MauiProgram
         builder.Services.AddSingleton<ISecretStore, SecureStorageSecretStore>();
         builder.Services.AddSingleton<ISyncAccountService, GoogleAndroidAccountService>();
 #endif
-        builder.Services.AddSingleton<ISyncStorage, GoogleDriveStorage>();
+        if (location.IsTest)
+        {
+            builder.Services.AddSingleton<ISyncStorage, BlockedSyncStorage>();
+        }
+        else
+        {
+            builder.Services.AddSingleton<ISyncStorage, GoogleDriveStorage>();
+        }
+
         // Data sync (T-031): the engine works on the local database and talks to the cloud only through ISyncStorage.
         builder.Services.AddSingleton<ISyncEngine>(sp => new HomeUtilities.Data.Sync.SyncEngine(
             sp.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<HomeUtilities.Data.HomeUtilitiesDbContext>>(),
@@ -268,6 +285,30 @@ public static class MauiProgram
         builder.Logging.AddDebug();
 #endif
 
-        return builder.Build();
+        var app = builder.Build();
+        if (location.FillSampleData)
+        {
+            FillSampleData(app.Services, errorLog);
+        }
+
+        return app;
+    }
+
+    // Test mode only (T-059): before the first window, so that the pages show the data at once; nothing happens when there
+    // are properties. Off the UI thread, like the restore above.
+    private static void FillSampleData(IServiceProvider services, IErrorLog errorLog)
+    {
+        try
+        {
+            Task.Run(async () =>
+            {
+                await services.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
+                await services.GetRequiredService<ISampleDataGenerator>().FillAsync();
+            }).GetAwaiter().GetResult();
+        }
+        catch (Exception ex)
+        {
+            errorLog.Append("Test sample data", ex);
+        }
     }
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The mark of test mode (T-059): a strip at the top of the window. The background is light in the light theme and dark
+     in the dark theme the other way round than the page, so that the system's window buttons stay readable on it. -->
+<TitleBar xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+          xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+          x:Class="HomeUtilities.App.Views.TestModeTitleBar"
+          HeightRequest="48"
+          ForegroundColor="{AppThemeBinding Light={StaticResource OnPrimaryDark}, Dark={StaticResource OnPrimaryLight}}"
+          BackgroundColor="{AppThemeBinding Light={StaticResource WarningDark}, Dark={StaticResource WarningLight}}">
+    <TitleBar.Content>
+        <Label x:Name="Strip"
+               Margin="12,0"
+               FontSize="12"
+               FontAttributes="Bold"
+               LineBreakMode="CharacterWrap"
+               VerticalOptions="Center"
+               TextColor="{AppThemeBinding Light={StaticResource OnPrimaryDark}, Dark={StaticResource OnPrimaryLight}}" />
+    </TitleBar.Content>
+</TitleBar>

@@ -1852,4 +1852,6 @@ Database size: {1} → {2}.</value></data>
   <data name="CardSummaryRepairFound" xml:space="preserve"><value>found: {0}</value></data>
   <data name="CardSummaryAutoOn" xml:space="preserve"><value>{0} · keep {1}</value></data>
   <data name="CardSummaryAutoOff" xml:space="preserve"><value>off</value></data>
+  <data name="TestModeWindowTitle" xml:space="preserve"><value>{0} — TEST</value></data>
+  <data name="TestModeStrip" xml:space="preserve"><value>TEST · test data: {0}</value></data>
 </root>

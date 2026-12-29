@@ -38,7 +38,7 @@ public sealed class BackupFileService(IFileSaveService files) : IBackupFileServi
 
         // The picked stream may not be seekable (content URI on Android); the backup check needs a seekable one.
         var copy = new FileStream(
-            Path.Combine(FileSystem.CacheDirectory, "picked-" + Guid.NewGuid().ToString("N") + ".tmp"),
+            Path.Combine(AppDataLocation.Current.CacheDirectory, "picked-" + Guid.NewGuid().ToString("N") + ".tmp"),
             FileMode.Create,
             FileAccess.ReadWrite,
             FileShare.None,

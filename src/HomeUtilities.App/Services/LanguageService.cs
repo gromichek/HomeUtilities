@@ -6,11 +6,14 @@ namespace HomeUtilities.App.Services;
 
 public sealed class LanguageService : ILanguageService
 {
-    private const string PreferenceKey = "language";
+    public const string PreferenceKey = "language";
 
-    public LanguageService()
+    private readonly ISettingsStore _settings;
+
+    public LanguageService(ISettingsStore settings)
     {
-        var saved = Preferences.Default.Get(PreferenceKey, string.Empty);
+        _settings = settings;
+        var saved = settings.GetString(PreferenceKey) ?? string.Empty;
         CurrentLanguage = SupportedLanguages.Contains(saved) ? saved : DetectSystemLanguage();
         Apply(CurrentLanguage);
     }
@@ -28,7 +31,7 @@ public sealed class LanguageService : ILanguageService
 
         CurrentLanguage = code;
         Apply(code);
-        Preferences.Default.Set(PreferenceKey, code);
+        _settings.SetString(PreferenceKey, code);
         WeakReferenceMessenger.Default.Send(new LanguageChangedMessage(code));
     }
 
