@@ -115,10 +115,21 @@ $results = @()
 # ---- 3. Android ------------------------------------------------------------------------------------------------------
 if ($doAndroid) {
     $androidOut = Join-Path $workDir 'android'
+    # An incremental build sometimes leaves the fonts out without an error (dotnet/maui #23364): every icon is then a wrong character.
+    $androidObj = Join-Path $appDir 'obj\Release\net10.0-android'
+    if (Test-Path $androidObj) { Remove-Item $androidObj -Recurse -Force }
     Invoke-Step 'Android publish' (Join-Path $workDir 'android.log') (@(
             'publish', $appProject, '-f', 'net10.0-android', '-c', 'Release', '-p:AndroidPackageFormat=apk', '-o', $androidOut) + $versionArgs)
     $apk = Get-ChildItem $androidOut -Filter '*-Signed.apk' -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $apk) { Stop-Release "No signed APK (*-Signed.apk) found in $androidOut. See $(Join-Path $workDir 'android.log')." }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($apk.FullName)
+    try { $packed = @($zip.Entries | ForEach-Object { $_.Name }) } finally { $zip.Dispose() }
+    foreach ($font in Get-ChildItem (Join-Path $appDir 'Resources\Fonts\*') -Include '*.otf', '*.ttf') {
+        if ($packed -notcontains $font.Name) {
+            Stop-Release "The font $($font.Name) is missing in the APK, the icons would be wrong. Close Visual Studio, delete src\HomeUtilities.App\bin and obj, and run the script again."
+        }
+    }
     New-Item -ItemType Directory -Path $releaseDir -Force | Out-Null
     $apkTarget = Join-Path $releaseDir "HomeUtilities-$version.apk"
     Copy-Item $apk.FullName $apkTarget -Force
