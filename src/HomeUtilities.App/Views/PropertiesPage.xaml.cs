@@ -13,6 +13,6 @@ public partial class PropertiesPage : PageBase
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        ListScroll.RevealSelected(ItemList);
+        ListScroll.RevealSelected(this, ItemList);
     }
 }

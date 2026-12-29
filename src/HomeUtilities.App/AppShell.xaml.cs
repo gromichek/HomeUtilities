@@ -108,8 +108,13 @@ public partial class AppShell : Shell
     // The section pages are kept (T-061): tell the view model that the user came from another section.
     private void OnNavigated(object? sender, ShellNavigatedEventArgs e)
     {
-        if (e.Source is (ShellNavigationSource.ShellItemChanged or ShellNavigationSource.ShellSectionChanged or ShellNavigationSource.ShellContentChanged)
-            && CurrentPage?.BindingContext is ISectionEntered section)
+        var entered = e.Source is ShellNavigationSource.ShellItemChanged or ShellNavigationSource.ShellSectionChanged or ShellNavigationSource.ShellContentChanged;
+        if (CurrentPage is PageBase page)
+        {
+            page.EnteredFromMenu = entered;
+        }
+
+        if (entered && CurrentPage?.BindingContext is ISectionEntered section)
         {
             section.OnSectionEntered();
         }

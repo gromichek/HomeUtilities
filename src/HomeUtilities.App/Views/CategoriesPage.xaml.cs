@@ -13,6 +13,6 @@ public partial class CategoriesPage : PageBase
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        ListScroll.RevealSelected(ItemList);
+        ListScroll.RevealSelected(this, ItemList);
     }
 }

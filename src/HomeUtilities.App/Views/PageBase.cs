@@ -20,6 +20,9 @@ public abstract class PageBase : ContentPage
         });
     }
 
+    /// <summary>True when the page was shown by choosing its section, not by closing a page on top of it (set by the shell).</summary>
+    public bool EnteredFromMenu { get; set; }
+
     protected override async void OnAppearing()
     {
         base.OnAppearing();
