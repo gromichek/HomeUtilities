@@ -38,6 +38,10 @@ build output when a step fails; the full logs are in `release\work\` (`android.l
 - `"java.exe" exited with code 2` while signing (Android): the password file has one line — it needs the password on
   **two** lines, see [SIGNING.md](SIGNING.md).
 - `NU1102 … Microsoft.NETCore.App.Runtime.Mono.win-x64` (Windows): an old script that used `-r win-x64` — `git pull`.
+- After a **Visual Studio update** (2026-12-29): `XA5300 The Android SDK directory could not be found` together with `NETSDK1005 Assets file … doesn't
+  have a target for 'net10.0-windows…'`. What helped, roughly in this order: remove the .NET versions that are no longer supported, run
+  `dotnet restore src\HomeUtilities.App`, install Android SDK 36 again. If the SDK folder still exists, check its path first (Visual Studio →
+  Tools → Options → search "Android").
 
 Result in `release\` (git-ignored):
 
