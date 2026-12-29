@@ -68,7 +68,7 @@ and by the owner (Sergej) who tests the app manually. You implement **exactly on
 
 ## UI checklist (every task that changes a screen) — copy it into the PR and tick it
 Collected from the owner's device tests (T-028a…T-028h) and the UI review 2026-11-05 (UI_GUIDELINES revision 1). The owner does not run a full UI pass after every task, so these
-are checked by you, in the XAML and the layout code:
+are checked by you, in the XAML and the layout code, and on the owner's PC also in the running test app:
 - [ ] **One content pane**: catalog lists 1–3 columns via `ListColumns`, date lists (Bills, Payments) one column; editors
       are pages with ✓ Save at the top, Back cancels, Delete only as a red button at the end of the form (UI_GUIDELINES §3).
 - [ ] **No cut texts** — every label, switch/check box text, button text and card line wraps; checked in **Russian** at
@@ -106,8 +106,8 @@ are checked by you, in the XAML and the layout code:
 - Calculation tests use concrete numbers with the expected result written out, e.g.
   `5 m3 * 1.41 EUR = 7.05; VAT 21% = 1.48; total 8.53`.
 - All tests must pass locally before you open the PR: `dotnet test HomeUtilities.Tests.slnf`.
-- UI cannot be tested in the Linux sandbox. For UI tasks, list in the PR exactly what the owner should
-  click and what he should see ("Manual test steps").
+- In a cloud (Linux) session the UI cannot be started: list under "Not checked" what somebody still has to look at, with exact
+  steps. On the owner's PC you check it yourself (see "Check your work yourself").
 
 ## Build environment
 
@@ -119,6 +119,22 @@ are checked by you, in the XAML and the layout code:
 - **On the owner's PC** start the app only through `scripts/run-test-app.ps1` (test mode, T-059): every other build opens the
   owner's real, synced data. Rules: `docs/WORKFLOW.md`, "Coding sessions on the owner's PC". Python is available there for
   helper scripts, but nothing in the repository may depend on it.
+
+## Check your work yourself (owner 2026-12-29)
+
+The owner's part in testing is kept to a minimum. On his PC, before you open the PR:
+- Start the test app and **go through every "Manual test step" of the task yourself**, plus the neighbouring screens your change
+  can affect. Compare with the state before the change where it makes sense.
+- **Take screenshots and look at them**: every changed screen in Russian, wide and narrow window, light and dark theme, with empty and
+  filled data. A screenshot nobody looked at is not a check. Fix what you find and check again.
+- Read the error log of the test folder after the run: no new errors.
+- Need an access or a tool (screen control, a program, a permission)? **Ask the owner for it, say what for** — he grants it. Do not skip the
+  check and do not hand it to him instead.
+- The PR has a section **"Checked by me"**: step, what was seen, result; and **"Not checked"** with the reason. Never write that something
+  works when you did not see it.
+- "Manual test steps for the owner" holds only what you cannot do (his real data, his phone, sync between devices, whether it *feels* right) —
+  at most 3 short steps, or "none".
+How to do it safely: `docs/WORKFLOW.md`, "Coding sessions on the owner's PC".
 
 ## Privacy — this repository is PUBLIC
 

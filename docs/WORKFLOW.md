@@ -13,7 +13,7 @@
    > Implement task `docs/tasks/T-NNN-name.md` following `CLAUDE.md`.
 3. Coding session works on branch `task/T-NNN-...`, opens a PR; the PR description is the report.
 4. CI runs (Linux + Windows). Owner tells the lead "T-NNN ready" (or sends the PR link).
-5. Lead reviews code + CI. Either:
+5. Lead reviews code + CI + the session's "Checked by me" part and its screenshots. Either:
    - requests changes (a comment on the PR, which the owner passes to the coding session), or
    - squash-merges and tells the owner what to test manually.
    The review includes the user guide (`docs/user-guide/en.md` + `ru.md`): both updated, consistent, readable.
@@ -27,7 +27,13 @@
 - Start the app **only** with `scripts\run-test-app.ps1` (`-Sample -Language ru` = invented data, `-NoBuild` = last build,
   `-Reset` = start over). The window shows TEST.
 - Never open, copy or change `%LocalAppData%\HomeUtilities.App`. Screenshots are taken only of the TEST window.
-- UI tasks: look at the changed screens in the test app before the PR and say in the PR what was seen.
+- The session checks its work itself (CLAUDE.md, "Check your work yourself"): runs the steps, takes screenshots, looks at them.
+- Screenshots go to `.testdata\screenshots\T-NNN\` (git-ignored, the lead can read them there) and are never committed. Capture the TEST
+  window only, not the whole desktop.
+- Controlling mouse and keyboard: only the TEST window. Close only programs you started yourself (by process id); never the owner's own
+  HomeUtilities.
+- **Android: only an emulator.** Never install a build on the owner's phone or tablet: it has the same application id and would replace the app with
+  his real data. If no emulator is set up, write the Android part under "Not checked".
 - The owner cannot use the PC during UI checks: say beforehand roughly how long they take.
 - Python is installed on the owner's PC and may be used for helper scripts; the app, its tests and `scripts/` do not depend on it.
 
