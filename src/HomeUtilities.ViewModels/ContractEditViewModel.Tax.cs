@@ -44,23 +44,15 @@ public sealed partial class ContractEditViewModel
 
     public bool ShowTaxSaveFirst => IsNew;
 
-    /// <summary>Loads the contract's installment bills with their payment state.</summary>
-    private async Task LoadTaxAsync()
+    /// <summary>The contract's installment bills with their payment state.</summary>
+    private void LoadTax(ContractMoney money)
     {
-        if (IsNew)
-        {
-            _taxBills = [];
-        }
-        else
-        {
-            var rows = new List<(Bill, BillState)>();
-            foreach (var bill in (await _billStore.ListByContractAsync(_contract.Id)).Where(b => b.Kind == BillKind.TaxInstallment))
-            {
-                rows.Add((bill, BillStatus.Of(bill, await _paymentStore.ListByBillAsync(bill.Id), _clock.Today)));
-            }
-
-            _taxBills = rows;
-        }
+        _taxBills =
+        [
+            .. money.Bills
+                .Where(b => b.Kind == BillKind.TaxInstallment)
+                .Select(b => (b, money.StateOf(b, _clock.Today))),
+        ];
 
         RebuildTax();
     }
@@ -177,7 +169,8 @@ public sealed partial class ContractEditViewModel
         }
 
         _snackbar.Notify(_localizer.Get("TaxCreated", created.Count, input.Year));
-        await LoadBillsAsync();
-        await LoadTaxAsync();
+        var money = await ReadMoneyAsync();
+        LoadBills(money);
+        LoadTax(money);
     });
 }

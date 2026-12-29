@@ -542,6 +542,7 @@ public sealed partial class BillEditViewModel : PaneEditorViewModel
 
     public override async Task LoadAsync(Guid? id)
     {
+        var snapshot = DataSnapshot();
         var previous = SuppressDirty;
         SuppressDirty = true;
         _loading = true;
@@ -587,6 +588,7 @@ public sealed partial class BillEditViewModel : PaneEditorViewModel
 
         await RefreshCalculationAsync();
         await RefreshPaymentsAsync();
+        MarkDataLoaded(snapshot);
         UpdateComparison();
 
         // A page binds before the data arrives: have every binding read the loaded state.

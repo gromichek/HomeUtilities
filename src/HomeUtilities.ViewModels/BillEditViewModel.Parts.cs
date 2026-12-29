@@ -835,19 +835,36 @@ public sealed partial class BillEditViewModel
 
     private async Task RefreshPaymentsAsync()
     {
-        _paymentList = IsNew ? [] : [.. await _paymentStore.ListByBillAsync(_bill.Id)];
-        _prepaymentAvailable = !IsNew && _bill.ContractId is { } contractId ? await _prepayments.AvailableAsync(contractId) : 0m;
+        _paymentList = [];
+        _prepaymentAvailable = 0m;
+        if (!IsNew && _bill.ContractId is { } contractId)
+        {
+            // One read: every payment that settles this bill is among the contract's payments, and so is the prepayment.
+            var payments = await _paymentStore.ListByContractAsync(contractId);
+            _paymentList = [.. payments.Where(p => p.Allocations.Any(a => a.BillId == _bill.Id))];
+            _prepaymentAvailable = PrepaymentService.Available(payments, contractId);
+        }
+        else if (!IsNew)
+        {
+            _paymentList = [.. await _paymentStore.ListByBillAsync(_bill.Id)];
+        }
+
         UpdatePaymentCard();
     }
 
     /// <summary>Re-reads the payments (back from the payment editor, which may have changed them).</summary>
     public Task RefreshPaymentCardAsync() => RunSafeAsync(RefreshPaymentsAsync);
 
-    /// <summary>Back from the payment editor: the status, the amounts and the payment rows follow the payments.</summary>
+    /// <summary>
+    /// Back from the payment editor: the status, the amounts and the payment rows follow the payments. Nothing is read while
+    /// nothing was saved since the last read, so the first appearance after the load costs nothing (T-062).
+    /// </summary>
     public override async Task OnAppearingAsync()
     {
         await base.OnAppearingAsync();
-        if (!IsNew)
+
+        // A load still running reads the payments itself.
+        if (!_loading && !IsNew && !IsDataFresh)
         {
             await RefreshPaymentCardAsync();
         }

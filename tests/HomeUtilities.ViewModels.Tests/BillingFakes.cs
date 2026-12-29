@@ -63,8 +63,14 @@ internal sealed class FakeBillStore : IBillStore
     public Task<IReadOnlyList<Bill>> ListAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Bill>>([.. Stored.Select(Copies.Of).OrderBy(b => b.Period)]);
 
-    public Task<IReadOnlyList<Bill>> ListByContractAsync(Guid contractId, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<Bill>>([.. Stored.Where(b => b.ContractId == contractId && !b.IsDraft).Select(Copies.Of).OrderBy(b => b.Period)]);
+    /// <summary>How often the bills of a contract were read.</summary>
+    public int ContractReads { get; private set; }
+
+    public Task<IReadOnlyList<Bill>> ListByContractAsync(Guid contractId, CancellationToken ct = default)
+    {
+        ContractReads++;
+        return Task.FromResult<IReadOnlyList<Bill>>([.. Stored.Where(b => b.ContractId == contractId && !b.IsDraft).Select(Copies.Of).OrderBy(b => b.Period)]);
+    }
 
     public Task<IReadOnlyList<Bill>> ListByPropertyAsync(Guid propertyId, YearMonth? from, YearMonth? to, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Bill>>([.. Stored
@@ -111,15 +117,27 @@ internal sealed class FakePaymentStore : IPaymentStore
     public Task<IReadOnlyList<Payment>> ListAsync(CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Payment>>([.. Stored.Select(Copies.Of).OrderBy(p => p.PaidOn)]);
 
-    public Task<IReadOnlyList<Payment>> ListByContractAsync(Guid contractId, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<Payment>>([.. Stored
+    /// <summary>How often the payments of a contract were read.</summary>
+    public int ContractReads { get; private set; }
+
+    /// <summary>How often the payments of one bill were read.</summary>
+    public int BillReads { get; private set; }
+
+    public Task<IReadOnlyList<Payment>> ListByContractAsync(Guid contractId, CancellationToken ct = default)
+    {
+        ContractReads++;
+        return Task.FromResult<IReadOnlyList<Payment>>([.. Stored
             .Where(p => p.ContractId == contractId || p.Allocations.Any(a => !a.IsDeleted && BillContract(a.BillId) == contractId))
             .Select(Copies.Of).OrderBy(p => p.PaidOn)]);
+    }
 
-    public Task<IReadOnlyList<Payment>> ListByBillAsync(Guid billId, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<Payment>>([.. Stored
+    public Task<IReadOnlyList<Payment>> ListByBillAsync(Guid billId, CancellationToken ct = default)
+    {
+        BillReads++;
+        return Task.FromResult<IReadOnlyList<Payment>>([.. Stored
             .Where(p => p.Allocations.Any(a => !a.IsDeleted && a.BillId == billId))
             .Select(Copies.Of).OrderBy(p => p.PaidOn)]);
+    }
 
     public Task<IReadOnlyList<Payment>> ListByPropertyAsync(Guid propertyId, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<Payment>>([.. Stored.Where(p => p.PropertyId == propertyId).Select(Copies.Of).OrderBy(p => p.PaidOn)]);

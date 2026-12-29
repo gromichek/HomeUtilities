@@ -58,7 +58,8 @@ public sealed partial class ContractEditViewModel
     public bool ShowSettlementSummary => !IsNew && _plans.Count > 0 && _contract.BillingMode == BillingMode.Equalized;
 
     /// <summary>Loads the plans and, for a saved equalized contract, the settlement table behind the summary line.</summary>
-    private async Task LoadEqualizedAsync()
+    /// <param name="money">The bills already read in this pass; null = the settlement reads them itself.</param>
+    private async Task LoadEqualizedAsync(ContractMoney? money = null)
     {
         if (IsNew)
         {
@@ -67,7 +68,7 @@ public sealed partial class ContractEditViewModel
         }
         else if (_contract.BillingMode == BillingMode.Equalized)
         {
-            _equalizedReport = await _settlementService.LoadAsync(_contract.Id);
+            _equalizedReport = await _settlementService.LoadAsync(_contract.Id, money?.Bills);
             _plans = _equalizedReport.Plans;
         }
         else

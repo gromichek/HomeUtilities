@@ -59,6 +59,25 @@ public abstract partial class ViewModelBase : ObservableObject, IRecipient<Langu
 
     private ReloadGate? _reloadGate;
 
+    /// <summary>The gate of this view model; null when <see cref="DataChanges"/> or <see cref="GateClock"/> is not set.</summary>
+    private ReloadGate? Gate =>
+        _reloadGate ??= DataChanges is { } changes && GateClock is { } clock ? new ReloadGate(changes, clock) : null;
+
+    /// <summary>True while nothing was saved since the data marked by <see cref="MarkDataLoaded"/> was read (same day too).</summary>
+    protected bool IsDataFresh => Gate is { IsFresh: true };
+
+    /// <summary>Call <b>before</b> reading; hand the result to <see cref="MarkDataLoaded"/> when the read succeeded.</summary>
+    protected (long Version, DateOnly Day)? DataSnapshot() => Gate?.Snapshot();
+
+    /// <summary>The screen now shows the data of <paramref name="snapshot"/>.</summary>
+    protected void MarkDataLoaded((long Version, DateOnly Day)? snapshot)
+    {
+        if (snapshot is { } taken)
+        {
+            Gate?.MarkLoaded(taken);
+        }
+    }
+
     public virtual Task OnAppearingAsync() => Task.CompletedTask;
 
     private CancellationTokenSource? _loadCts;
@@ -157,7 +176,7 @@ public abstract partial class ViewModelBase : ObservableObject, IRecipient<Langu
     {
         ArgumentNullException.ThrowIfNull(load);
 
-        var gate = _reloadGate ??= DataChanges is { } changes && GateClock is { } clock ? new ReloadGate(changes, clock) : null;
+        var gate = Gate;
         if (gate is { IsFresh: true } && hasData)
         {
             PerformanceLog.ReportSkipped(GetType().Name);
@@ -165,7 +184,7 @@ public abstract partial class ViewModelBase : ObservableObject, IRecipient<Langu
         }
 
         // Read before the data is read: a save during the load makes the load stale.
-        var snapshot = gate?.Snapshot();
+        var snapshot = DataSnapshot();
         var completed = false;
         await RunLoadAsync(
             async ct =>
@@ -174,9 +193,9 @@ public abstract partial class ViewModelBase : ObservableObject, IRecipient<Langu
                 completed = !ct.IsCancellationRequested;
             },
             countItems);
-        if (completed && snapshot is { } taken)
+        if (completed)
         {
-            gate?.MarkLoaded(taken);
+            MarkDataLoaded(snapshot);
         }
     }
 

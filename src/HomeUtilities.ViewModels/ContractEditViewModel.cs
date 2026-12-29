@@ -60,6 +60,7 @@ public sealed partial class ContractEditViewModel : PaneEditorViewModel
     private readonly List<CustomFieldRowViewModel> _fieldRows = [];
 
     private Contract _contract = new();
+    private Task _load = Task.CompletedTask;
     private Contract? _pending;
     private Guid _propertyId;
     private string _propertyName = string.Empty;
@@ -601,8 +602,11 @@ public sealed partial class ContractEditViewModel : PaneEditorViewModel
         return LoadAsync(id);
     }
 
-    public override async Task LoadAsync(Guid? id)
+    public override Task LoadAsync(Guid? id) => _load = LoadCoreAsync(id);
+
+    private async Task LoadCoreAsync(Guid? id)
     {
+        var snapshot = DataSnapshot();
         var previous = SuppressDirty;
         SuppressDirty = true;
         try
@@ -669,15 +673,13 @@ public sealed partial class ContractEditViewModel : PaneEditorViewModel
                 _fieldRows.Add(CreateFieldRow(field));
             }
 
-            await LoadTariffAsync();
-            await LoadBillsAsync();
-            await LoadEqualizedAsync();
-            await LoadTaxAsync();
+            await LoadCardsAsync();
             ClearErrors();
             RebuildLinks();
             RebuildFields();
             Title = TitleText();
             IsDirty = false;
+            MarkDataLoaded(snapshot);
         }
         finally
         {
@@ -685,17 +687,33 @@ public sealed partial class ContractEditViewModel : PaneEditorViewModel
         }
     }
 
-    /// <summary>Back from the component editor: its changes are saved on their own, so the card is re-read.</summary>
+    /// <summary>
+    /// Back from a child page (tariff, bill, payment, meter): what it saved is re-read. Nothing is read while nothing was saved
+    /// since the last read, so the first appearance after the load costs nothing (T-062).
+    /// </summary>
     public override async Task OnAppearingAsync()
     {
         await base.OnAppearingAsync();
-        if (!IsNew)
+
+        // A load still running shows the data itself; a second one beside it would only read everything twice.
+        if (!_load.IsCompleted || IsNew || IsDataFresh)
         {
-            await LoadTariffAsync();
-            await LoadBillsAsync();
-            await LoadEqualizedAsync();
-            await LoadTaxAsync();
+            return;
         }
+
+        var snapshot = DataSnapshot();
+        await LoadCardsAsync();
+        MarkDataLoaded(snapshot);
+    }
+
+    /// <summary>Reads and builds every card with data of its own; the bills and payments are read once for all of them.</summary>
+    private async Task LoadCardsAsync()
+    {
+        await LoadTariffAsync();
+        var money = await ReadMoneyAsync();
+        LoadBills(money);
+        await LoadEqualizedAsync(money);
+        LoadTax(money);
     }
 
     /// <summary>Opens the charges screen on this contract's property and the default month.</summary>
@@ -1124,9 +1142,10 @@ public sealed partial class ContractEditViewModel : PaneEditorViewModel
         IsNew = false;
         Title = TitleText();
         FormatIban();
-        await LoadBillsAsync();
-        await LoadEqualizedAsync();
-        await LoadTaxAsync();
+        var money = await ReadMoneyAsync();
+        LoadBills(money);
+        await LoadEqualizedAsync(money);
+        LoadTax(money);
     }
 
     protected override Task DeleteCoreAsync() => _store.DeleteAsync(_contract.Id);

@@ -42,31 +42,43 @@ public sealed partial class ContractEditViewModel
 
     public bool HasNoBills => BillRows.Count == 0;
 
-    /// <summary>Loads the newest bills of the contract with their payment state.</summary>
-    private async Task LoadBillsAsync()
+    /// <summary>
+    /// The bills of the contract (without drafts) and every payment that belongs to it or settles one of them, read together
+    /// and handed to the cards that need them.
+    /// </summary>
+    private sealed record ContractMoney(IReadOnlyList<Bill> Bills, IReadOnlyList<Payment> Payments)
     {
-        if (IsNew)
-        {
-            _recentBills = [];
-        }
-        else
-        {
-            var recent = (await _billStore.ListByContractAsync(_contract.Id))
+        private readonly ILookup<Guid, Payment> _byBill = Payments
+            .SelectMany(p => p.Allocations.Select(a => a.BillId).Distinct(), (payment, billId) => (billId, payment))
+            .ToLookup(x => x.billId, x => x.payment);
+
+        public BillState StateOf(Bill bill, DateOnly today) => BillStatus.Of(bill, _byBill[bill.Id], today);
+    }
+
+    /// <summary>One read of the bills and one of the payments; a new contract has none.</summary>
+    private async Task<ContractMoney> ReadMoneyAsync() => IsNew
+        ? new ContractMoney([], [])
+        : new ContractMoney(
+            await _billStore.ListByContractAsync(_contract.Id),
+            await _paymentStore.ListByContractAsync(_contract.Id));
+
+    /// <summary>Re-reads the bills and payments for the bills and balance cards.</summary>
+    private async Task LoadBillsAsync() => LoadBills(await ReadMoneyAsync());
+
+    /// <summary>The newest bills of the contract with their payment state, then the balance.</summary>
+    private void LoadBills(ContractMoney money)
+    {
+        _recentBills =
+        [
+            .. money.Bills
                 .OrderByDescending(b => b.Period)
                 .ThenByDescending(b => b.CreatedAt)
                 .Take(BillsShown)
-                .ToList();
-            var rows = new List<(Bill, BillState)>();
-            foreach (var bill in recent)
-            {
-                rows.Add((bill, BillStatus.Of(bill, await _paymentStore.ListByBillAsync(bill.Id), _clock.Today)));
-            }
-
-            _recentBills = rows;
-        }
+                .Select(b => (b, money.StateOf(b, _clock.Today))),
+        ];
 
         RebuildBills();
-        await LoadBalanceAsync();
+        LoadBalance(money);
     }
 
     private void RebuildBills()

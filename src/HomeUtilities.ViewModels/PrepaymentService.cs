@@ -24,9 +24,13 @@ public sealed class PrepaymentService(IBillStore bills, IPaymentStore payments, 
     // One change at a time, so a double tap cannot use the same money twice.
     private readonly SemaphoreSlim _gate = new(1, 1);
 
-    /// <summary>The unallocated money of the contract's own payments (the prepayment), oldest first.</summary>
+    /// <summary>The unallocated money of the contract's own payments (the prepayment).</summary>
     public async Task<decimal> AvailableAsync(Guid contractId, CancellationToken ct = default) =>
-        (await SourcesAsync(contractId, null, ct)).Sum(p => PaymentRules.Unallocated(p));
+        Available(await payments.ListByContractAsync(contractId, ct), contractId);
+
+    /// <summary>Like <see cref="AvailableAsync"/>, from the payments of the contract that the caller has read already.</summary>
+    public static decimal Available(IEnumerable<Payment> contractPayments, Guid contractId) =>
+        Sources(contractPayments, contractId, null).Sum(p => PaymentRules.Unallocated(p));
 
     /// <summary>
     /// Allocates the oldest unallocated money of the bill's contract to the bill, never more than its open amount. Returns
@@ -166,10 +170,11 @@ public sealed class PrepaymentService(IBillStore bills, IPaymentStore payments, 
 
     /// <summary>The contract's own payments with unallocated money (positive), oldest first.</summary>
     private async Task<List<Payment>> SourcesAsync(Guid contractId, Core.Common.Currency? currency, CancellationToken ct) =>
-    [
-        .. (await payments.ListByContractAsync(contractId, ct))
+        [.. Sources(await payments.ListByContractAsync(contractId, ct), contractId, currency)];
+
+    private static IEnumerable<Payment> Sources(IEnumerable<Payment> related, Guid contractId, Core.Common.Currency? currency) =>
+        related
             .Where(p => !p.IsDeleted && p.ContractId == contractId && (currency is null || p.Currency == currency) && PaymentRules.Unallocated(p) > 0)
             .OrderBy(p => p.PaidOn)
-            .ThenBy(p => p.CreatedAt),
-    ];
+            .ThenBy(p => p.CreatedAt);
 }
