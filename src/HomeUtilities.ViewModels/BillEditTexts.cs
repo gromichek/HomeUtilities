@@ -9,6 +9,7 @@ public sealed class BillEditTexts
         TypeLabel = localizer["BillTypeLabel"];
         PropertyLabel = localizer["BillPropertyLabel"];
         ContractLabel = localizer["BillContractLabel"];
+        AccountText = localizer["SupplierAccountButton"];
         PeriodLabel = localizer["BillPeriodLabel"];
         PeriodHint = localizer["BillPeriodHint"];
         PreviousPeriodText = localizer["BillPreviousPeriod"];
@@ -80,6 +81,8 @@ public sealed class BillEditTexts
     public string PropertyLabel { get; }
 
     public string ContractLabel { get; }
+
+    public string AccountText { get; }
 
     public string PeriodLabel { get; }
 

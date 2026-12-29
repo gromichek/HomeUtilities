@@ -32,6 +32,17 @@ public sealed class QuickPayService(
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     /// <summary>
+    /// Whether "Mark as paid" is offered for a bill (Bills, the bill editor, Charges): a confirmed bill with an open amount of
+    /// the same sign as its total (a credit note is paid back with a negative amount).
+    /// </summary>
+    public static bool CanMarkPaid(Bill bill, BillState state)
+    {
+        ArgumentNullException.ThrowIfNull(bill);
+        ArgumentNullException.ThrowIfNull(state);
+        return !bill.IsDraft && state.Open != 0 && Math.Sign(state.Open) == Math.Sign(bill.Gross);
+    }
+
+    /// <summary>
     /// Pays the open amount of the bill: one bank-transfer payment dated today with the contract's payment purpose,
     /// allocated to the bill, saved in one step. Returns null when nothing is open (already paid, e.g. a double tap).
     /// </summary>
@@ -41,14 +52,13 @@ public sealed class QuickPayService(
         try
         {
             var bill = await bills.GetAsync(billId, ct);
-            if (bill is null || bill.IsDraft)
+            if (bill is null)
             {
-                // A draft is confirmed first; nothing is paid on it.
                 return null;
             }
 
             var state = BillStatus.Of(bill, await payments.ListByBillAsync(billId, ct), clock.Today);
-            if (state.Open == 0 || Math.Sign(state.Open) != Math.Sign(bill.Gross))
+            if (!CanMarkPaid(bill, state))
             {
                 return null;
             }

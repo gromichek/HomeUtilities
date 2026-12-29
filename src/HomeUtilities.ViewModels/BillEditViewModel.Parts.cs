@@ -873,7 +873,7 @@ public sealed partial class BillEditViewModel
         StatusText = BillBadge.TextOf(_localizer, state, CurrencySymbol, StatusKind, _bill.DueOn);
         PaidAmountText = Money(state.Paid);
         OpenAmountText = Money(state.Open);
-        CanMarkPaid = state.Open != 0 && Math.Sign(state.Open) == Math.Sign(_bill.Gross);
+        CanMarkPaid = QuickPayService.CanMarkPaid(_bill, state);
         CanUsePrepayment = state.Open > 0 && _prepaymentAvailable > 0;
         UsePrepaymentText = _localizer.Get("BillUsePrepayment", Money(_prepaymentAvailable));
         PaymentRows =

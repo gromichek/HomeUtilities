@@ -50,6 +50,9 @@ public sealed partial class ChargesViewModel : ViewModelBase, IRecipient<LayoutM
     private readonly IErrorLog _errorLog;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly ReloadGate? _reloadGate;
+    private readonly QuickPayService? _quickPay;
+    private readonly ISnackbarService? _snackbar;
+    private readonly SupplierAccountOpener? _account;
     private readonly Dictionary<Guid, bool> _expanded = [];
 
     private IReadOnlyList<Calculated> _calculated = [];
@@ -127,8 +130,14 @@ public sealed partial class ChargesViewModel : ViewModelBase, IRecipient<LayoutM
         ISettingsStore settings,
         ILayoutModeService layoutModeService,
         IErrorLog errorLog,
-        IDataChangeNotifier? changes = null)
+        IDataChangeNotifier? changes = null,
+        QuickPayService? quickPay = null,
+        ISnackbarService? snackbar = null,
+        SupplierAccountOpener? account = null)
     {
+        _quickPay = quickPay;
+        _snackbar = snackbar;
+        _account = account;
         _reloadGate = changes is null ? null : new ReloadGate(changes, clock);
         _propertyStore = propertyStore;
         _contractStore = contractStore;
@@ -530,6 +539,7 @@ public sealed partial class ChargesViewModel : ViewModelBase, IRecipient<LayoutM
             var id = item.Contract.Id;
             card.ServiceMonthText = _localizer.Get("ChargeServiceMonth", MonthFormat.Long(service));
             ApplyBill(card, item.Contract, item.Charge, service);
+            ApplyAccount(card, id);
             ApplyEqualized(card, item.Contract, item.Charge, service);
             card.IsExpanded = _focusContractId == id || _expanded.GetValueOrDefault(id, IsWide);
             card.PropertyChanged += (_, e) =>
@@ -576,24 +586,118 @@ public sealed partial class ChargesViewModel : ViewModelBase, IRecipient<LayoutM
         if (_billOfContract.TryGetValue(contract.Id, out var found))
         {
             var (bill, state) = found;
-            var symbol = _localizer["Currency_Symbol_" + bill.Currency];
-            var parts = new List<string> { BillText.Money(bill.Gross, symbol) };
-            var comparison = BillComparison.Compare(bill, bill.CalculatedSnapshot, null);
-            if (comparison.Difference is { } difference)
-            {
-                parts.Add(BillText.SignedMoney(difference, symbol));
-            }
-
-            parts.Add(BillBadge.TextOf(_localizer, state, symbol));
-            card.BillText = _localizer.Get("ChargesBillLine", string.Join(" · ", parts));
+            ApplyBillState(card, bill, state);
             card.OpenBillCommand = new RelayCommand(() => _ = RunSafeAsync(() => _navigation.GoToAsync(
                 Routes.BillEdit,
                 new Dictionary<string, object> { [EditorNavigation.IdParameter] = bill.Id })));
+            card.MarkPaidText = _localizer["BillMarkPaid"];
+            card.MarkPaidCommand = new RelayCommand(() => _ = MarkPaidAsync(bill.Id));
             return;
         }
 
         card.EnterBillText = _localizer["ChargesEnterBill"];
         card.EnterBillCommand = new RelayCommand(() => _ = RunSafeAsync(() => EnterBillAsync(contract, charge, service)));
+    }
+
+    /// <summary>What a payment changes on a card: the bill line with its state in words, and whether it can be paid.</summary>
+    private void ApplyBillState(ChargeCardViewModel card, Bill bill, BillState state)
+    {
+        var symbol = _localizer["Currency_Symbol_" + bill.Currency];
+        var parts = new List<string> { BillText.Money(bill.Gross, symbol) };
+        var comparison = BillComparison.Compare(bill, bill.CalculatedSnapshot, null);
+        if (comparison.Difference is { } difference)
+        {
+            parts.Add(BillText.SignedMoney(difference, symbol));
+        }
+
+        // The same words as in the Bills list.
+        parts.Add(bill.IsDraft
+            ? _localizer[bill.Gross > 0 ? "BillBadgeDraft" : "BillBadgeDraftAmount"]
+            : BillBadge.TextOf(_localizer, state, symbol, BillBadge.KindOf(state, bill.DueOn, _clock.Today), bill.DueOn));
+        card.BillText = _localizer.Get("ChargesBillLine", string.Join(" · ", parts));
+        card.CanMarkPaid = _quickPay is not null && _snackbar is not null && QuickPayService.CanMarkPaid(bill, state);
+    }
+
+    private void ApplyAccount(ChargeCardViewModel card, Guid contractId)
+    {
+        if (_account is null)
+        {
+            return;
+        }
+
+        card.AccountText = _localizer["SupplierAccountButton"];
+        card.AccountCommand = new RelayCommand(() => _ = RunSafeAsync(() => _account.OpenAsync(contractId)));
+    }
+
+    /// <summary>
+    /// "Mark as paid" on a card: the same quick payment and Undo as in Bills. Only the card's bill line and button change, so the
+    /// month, the open cards and the scroll position stay (T-065).
+    /// </summary>
+    public Task MarkPaidAsync(Guid billId) => RunSafeAsync(async () =>
+    {
+        if (_quickPay is null || _snackbar is null)
+        {
+            return;
+        }
+
+        var wasFresh = _reloadGate is { IsFresh: true };
+        var payment = await _quickPay.MarkPaidAsync(billId);
+        await RefreshBillAsync(billId, wasFresh);
+        if (payment is null)
+        {
+            return;
+        }
+
+        if (await _snackbar.ShowAsync(_localizer["BillMarkedPaid"], _localizer["BillUndo"]))
+        {
+            wasFresh = _reloadGate is { IsFresh: true };
+            await _quickPay.UndoAsync(payment.Id);
+            await RefreshBillAsync(billId, wasFresh);
+        }
+    });
+
+    /// <summary>
+    /// Reads one bill again and updates its card. <paramref name="keepFresh"/>: nothing else had changed, so the screen is up to
+    /// date afterwards and the next appearing does not build the cards anew.
+    /// </summary>
+    private async Task RefreshBillAsync(Guid billId, bool keepFresh)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            var contractId = _billOfContract.FirstOrDefault(x => x.Value.Bill.Id == billId).Key;
+            if (contractId == Guid.Empty)
+            {
+                return;
+            }
+
+            var snapshot = _reloadGate?.Snapshot();
+            var today = _clock.Today;
+            var read = await OffUiAsync(
+                async () => await _billStore.GetAsync(billId) is { } found
+                    ? ((Bill Bill, BillState State)?)(found, BillStatus.Of(found, await _paymentStore.ListByBillAsync(billId), today))
+                    : null,
+                CancellationToken.None);
+            if (read is not var (bill, state))
+            {
+                return;
+            }
+
+            _billOfContract[contractId] = (bill, state);
+            if (Cards.FirstOrDefault(c => c.ContractId == contractId) is { } card)
+            {
+                ApplyBillState(card, bill, state);
+            }
+
+            if (keepFresh && snapshot is { } taken)
+            {
+                _reloadGate?.MarkLoaded(taken);
+            }
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     private Task EnterBillAsync(Contract contract, CalculatedCharge? charge, YearMonth service)

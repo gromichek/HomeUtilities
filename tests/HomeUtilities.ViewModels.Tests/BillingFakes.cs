@@ -258,11 +258,11 @@ internal sealed class BillTestKit
     public BillEditViewModel CreateEditor() =>
         new(Bills, Payments, Kit.Contracts, Kit.Suppliers, Kit.Categories, Kit.Properties, Kit.ChargeLoader, Kit.Plans, Kit.Attachments,
             Kit.Media, Kit.Viewer, QuickPay, Templates, TemplateLauncher, Kit.Prepayments, Kit.Clock, Kit.Localizer, Kit.Dialogs, Kit.Navigation, Kit.Toast, Kit.ErrorLog,
-            pdfReader: PdfReader, pdfLayouts: PdfLayouts);
+            pdfReader: PdfReader, pdfLayouts: PdfLayouts, account: Kit.Account);
 
     public BillsViewModel CreateBills(ISectionSelectionMemory? memory = null) =>
         new(Bills, Payments, Kit.Contracts, Kit.Suppliers, Kit.Categories, Kit.Properties, QuickPay, Drafts, Templates, Kit.Toast, Kit.Dialogs,
-            Kit.Clock, Kit.Localizer, Kit.Navigation, Kit.Layout, memory ?? new SectionSelectionMemory(), Filter, CreateEditor);
+            Kit.Clock, Kit.Localizer, Kit.Navigation, Kit.Layout, memory ?? new SectionSelectionMemory(), Filter, CreateEditor, Kit.Account);
 
     /// <summary>
     /// A water contract (due day 20, readings 25–28) of the kit's property. With a tariff and a cold meter read 100.000 on

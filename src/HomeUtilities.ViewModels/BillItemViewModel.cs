@@ -28,7 +28,8 @@ public sealed partial class BillItemViewModel : ObservableObject, ISelectableLis
         Action<Guid> select,
         Action<Guid> markPaid,
         Action<Guid>? confirm = null,
-        DateOnly? today = null)
+        DateOnly? today = null,
+        Action<Guid>? openAccount = null)
     {
         Id = bill.Id;
         ContractId = bill.ContractId;
@@ -43,7 +44,10 @@ public sealed partial class BillItemViewModel : ObservableObject, ISelectableLis
             ? (bill.Gross > 0 ? localizer["BillBadgeDraft"] : localizer["BillBadgeDraftAmount"])
             : BillBadge.TextOf(localizer, state, currencySymbol, Badge, bill.DueOn);
         IsHighlighted = isHighlighted;
-        CanMarkPaid = !IsDraft && state.Open != 0 && Math.Sign(state.Open) == Math.Sign(bill.Gross);
+        CanMarkPaid = QuickPayService.CanMarkPaid(bill, state);
+        // The supplier account is at hand where something is still to be done: an open bill or a draft of a contract (T-065).
+        ShowAccount = openAccount is not null && bill.ContractId is not null && (IsDraft || CanMarkPaid);
+        AccountText = localizer["SupplierAccountButton"];
         MarkPaidText = localizer["BillMarkPaid"];
         ConfirmText = localizer["BillConfirm"];
 
@@ -59,6 +63,13 @@ public sealed partial class BillItemViewModel : ObservableObject, ISelectableLis
         SelectCommand = new RelayCommand(() => select(Id));
         MarkPaidCommand = new RelayCommand(() => markPaid(Id));
         ConfirmCommand = new RelayCommand(() => (confirm ?? select)(Id));
+        AccountCommand = new RelayCommand(() =>
+        {
+            if (ContractId is { } contractId)
+            {
+                openAccount?.Invoke(contractId);
+            }
+        });
     }
 
     public Guid Id { get; }
@@ -122,6 +133,13 @@ public sealed partial class BillItemViewModel : ObservableObject, ISelectableLis
     public bool CanMarkPaid { get; }
 
     public string MarkPaidText { get; }
+
+    /// <summary>The "Account" button (supplier account dialog).</summary>
+    public bool ShowAccount { get; }
+
+    public string AccountText { get; }
+
+    public IRelayCommand AccountCommand { get; }
 
     public IRelayCommand SelectCommand { get; }
 

@@ -232,7 +232,24 @@ public sealed partial class ChargeCardViewModel : ObservableObject
     public bool ShowError => Status == ChargeCardStatus.Error;
 
     /// <summary>"Bill: 46,02 € · +0,92 € · Paid ✓" when a bill exists for the month; empty otherwise.</summary>
-    public string BillText { get; set; } = string.Empty;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasBill), nameof(ShowEnterBill))]
+    private string _billText = string.Empty;
+
+    /// <summary>The month's bill is open: "Mark as paid" is offered (same rule as in Bills).</summary>
+    [ObservableProperty]
+    private bool _canMarkPaid;
+
+    public string MarkPaidText { get; set; } = string.Empty;
+
+    public IRelayCommand? MarkPaidCommand { get; set; }
+
+    /// <summary>"Account": the supplier account dialog of the contract, with and without a bill.</summary>
+    public string AccountText { get; set; } = string.Empty;
+
+    public IRelayCommand? AccountCommand { get; set; }
+
+    public bool ShowAccount => AccountCommand is not null;
 
     /// <summary>"Plan 40,00 € · actual 35,20 € · since last settlement +9,50 €" for an equalized contract.</summary>
     public string EqualizedText { get; set; } = string.Empty;
