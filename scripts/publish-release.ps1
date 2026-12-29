@@ -34,6 +34,11 @@ if ($AndroidOnly -and $WindowsOnly) {
 $doAndroid = -not $WindowsOnly
 $doWindows = -not $AndroidOnly
 
+if (Test-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'src\HomeUtilities.App\testonly.marker')) {
+    Write-Host 'ERROR: src\HomeUtilities.App\testonly.marker exists: this clone makes test-only builds. Release from a clone without it.' -ForegroundColor Red
+    exit 1
+}
+
 $repo = Split-Path -Parent $PSScriptRoot
 $appDir = Join-Path $repo 'src\HomeUtilities.App'
 $appProject = Join-Path $appDir 'HomeUtilities.App.csproj'

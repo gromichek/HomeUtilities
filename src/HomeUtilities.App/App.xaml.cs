@@ -54,6 +54,12 @@ public partial class App : Application
         PerformanceLog.FirstWindowCreated ??= DateTimeOffset.UtcNow; // only the first window counts for the start-up measurement
         var window = new Window(_services.GetRequiredService<AppShell>());
         _layoutModeService.Attach(window);
+        var location = AppDataLocation.Current;
+        if (location.IsTest)
+        {
+            Views.TestModeTitleBar.Attach(window, _services.GetRequiredService<ILocalizer>(), location.TestFolder);
+        }
+
         ShowRestoreFailureOnce(window);
         StartReminders(window);
         StartAutomaticBackup(window);
@@ -126,6 +132,12 @@ public partial class App : Application
     // after a saved change (debounced in the scheduler) and when the app is left with a change still waiting.
     private void StartSync(Window window)
     {
+        // Test mode (T-059) never syncs, also when a restored backup says that sync is on.
+        if (AppDataLocation.Current.IsTest)
+        {
+            return;
+        }
+
         var scheduler = _services.GetRequiredService<SyncScheduler>();
         var account = _services.GetRequiredService<HomeUtilities.Core.Sync.ISyncAccountService>();
         var errorLog = _services.GetRequiredService<IErrorLog>();

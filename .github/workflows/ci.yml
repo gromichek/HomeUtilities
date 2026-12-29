@@ -120,9 +120,11 @@ jobs:
           cache: true
           cache-dependency-path: Directory.Packages.props
 
-      - name: Install MAUI workload
+      # maui-android as well: the restore reads both target frameworks of the App project, and the runner image no longer
+      # brings the android workload (NETSDK1147, 2026-12-29).
+      - name: Install MAUI workloads
         if: env.CODE == 'true'
-        run: dotnet workload install maui-windows
+        run: dotnet workload install maui-windows maui-android
 
       - name: Build App (Windows)
         if: env.CODE == 'true'

@@ -8,10 +8,13 @@ public sealed class ThemeService : IThemeService
 
     private readonly IErrorLog? _errorLog;
 
-    public ThemeService(IErrorLog? errorLog = null)
+    private readonly ISettingsStore _settings;
+
+    public ThemeService(ISettingsStore settings, IErrorLog? errorLog = null)
     {
+        _settings = settings;
         _errorLog = errorLog;
-        var saved = Preferences.Default.Get(PreferenceKey, nameof(AppThemeChoice.System));
+        var saved = settings.GetString(PreferenceKey);
         Current = Enum.TryParse<AppThemeChoice>(saved, out var parsed) ? parsed : AppThemeChoice.System;
     }
 
@@ -20,7 +23,7 @@ public sealed class ThemeService : IThemeService
     public void Set(AppThemeChoice theme)
     {
         Current = theme;
-        Preferences.Default.Set(PreferenceKey, theme.ToString());
+        _settings.SetString(PreferenceKey, theme.ToString());
         if (Application.Current is not { } app)
         {
             return;

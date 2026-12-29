@@ -14,7 +14,7 @@ public sealed class DpapiSecretStore : ISecretStore
 
     private static string FileFor(string key)
     {
-        var folder = Path.Combine(FileSystem.AppDataDirectory, "secrets");
+        var folder = Path.Combine(AppDataLocation.Current.DataDirectory, "secrets");
         Directory.CreateDirectory(folder);
         return Path.Combine(folder, key + ".bin");
     }

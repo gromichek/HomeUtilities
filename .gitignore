@@ -457,3 +457,7 @@ src/HomeUtilities.App/signing.props
 # Real supplier PDFs and their layouts for the local-only PDF tests (T-055): personal data, never committed.
 # Layout: tests/LocalData/pdf-layouts.json and tests/LocalData/pdf-bills/*.pdf (see LocalDataFactAttribute).
 tests/LocalData/
+
+# Test mode (T-059): data folders of scripts/run-test-app.ps1, and the marker that makes this clone's Windows builds test-only
+.testdata/
+testonly.marker

@@ -14,7 +14,7 @@ public sealed class FileSaveService : IFileSaveService
 
     public async Task<FileSaveResult> SaveAsync(string fileName, string contentType, string folder, Func<Stream, Task> write)
     {
-        var cacheFolder = Path.Combine(FileSystem.CacheDirectory, CacheFolderName);
+        var cacheFolder = Path.Combine(AppDataLocation.Current.CacheDirectory, CacheFolderName);
         ClearFolder(cacheFolder);
         Directory.CreateDirectory(cacheFolder);
         var cachePath = Path.Combine(cacheFolder, fileName);
@@ -45,7 +45,7 @@ public sealed class FileSaveService : IFileSaveService
         }
 
 #if WINDOWS
-        var documents = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "HomeUtilities", folder);
+        var documents = Path.Combine(AppDataLocation.Current.DocumentsDirectory, "HomeUtilities", folder);
         Directory.CreateDirectory(documents);
         var target = Path.Combine(documents, fileName);
         File.Copy(cachePath, target, overwrite: true);

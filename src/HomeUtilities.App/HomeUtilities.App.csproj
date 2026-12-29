@@ -51,6 +51,14 @@
     </AssemblyAttribute>
   </ItemGroup>
 
+  <!-- Test-only build (T-059): with the git-ignored testonly.marker the Windows app refuses to start without test mode. -->
+  <ItemGroup Condition="Exists('testonly.marker') And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>TestOnlyBuild</_Parameter1>
+      <_Parameter2>true</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
   <ItemGroup>
     <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#2F5D8A" />
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#2F5D8A" BaseSize="128,128" />
