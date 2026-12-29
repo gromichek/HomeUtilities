@@ -7,7 +7,8 @@ Maintained by the project lead only (coding sessions do not edit it). Statuses: 
 
 | Task | Title | Status | PR | Notes |
 |---|---|---|---|---|
-| T-061 | Keep the pages of the menu sections | Ready 2026-12-29 | — | Shell drops section pages that are registered in DI (`_createdViaService`), so the reload gate never helps. Also: 11 tests that fail with ru-RU number format. |
+| T-061 | Keep the pages of the menu sections | 2026-12-29, #361 | Section pages are not registered in DI, so Shell keeps them. Return to a section: 0 SQL, warm 215–528 → 61–265 ms (`docs/perf/T-061.md`). First opening of Readings +76 ms and of the biggest contract +125 ms (cause unknown; look again after T-062). Tests no longer depend on the PC's number format. On `ru-RU`, `ORDER BY` a decimal column in SQL throws in the EF Core SQLite collation: keep sorting decimals in memory. Owner test pending. |
+| T-063 | Changing the language changes every screen at once | Ready 2026-12-29 | — | Older bug, more visible since T-061: mixed languages until a restart. May be done before T-062. |
 | T-062 | The contract editor reads its data once | Ready 2026-12-29 (start after T-061 is tested) | — | Baseline: 61 / 91 SQL per opening, UI blocked 0.37 / 0.55 s. Opens complete as today, no thread change. |
 
 ## Done
