@@ -90,7 +90,7 @@ public sealed class DialogService(ILocalizer localizer, ILayoutModeService layou
             if (view is SupplierAccountView)
             {
                 // As tall as its content; a contract with many links scrolls.
-                view.MaximumHeightRequest = host.Height > 0 ? host.Height * 0.85 : ChoiceMaxHeight;
+                view.MaximumHeightRequest = host.Height > 0 ? host.Height * 0.94 : ChoiceMaxHeight;
             }
 
             if (view is ReplaceMeterWizardView)

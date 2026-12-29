@@ -9,7 +9,7 @@
 
     <!-- Supplier account (T-065): title and ✕, the numbers with their Copy buttons, the links, "Open contract" and "Close". On the
          phone the dialog frame shows the title and ← instead of the title row. -->
-    <Grid RowDefinitions="Auto,*,Auto" Padding="20" RowSpacing="8">
+    <Grid RowDefinitions="Auto,*" Padding="20" RowSpacing="8">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
             <Label Text="{Binding Title}" Style="{StaticResource SectionHeader}" VerticalOptions="Center" />
             <Button Grid.Column="1" Style="{StaticResource IconButton}" Text="{StaticResource IconClose}" Command="{Binding CancelCommand}"
@@ -17,7 +17,8 @@
         </Grid>
 
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Spacing="12">
+            <!-- The space on the right keeps the scroll bar off the Copy buttons. -->
+            <VerticalStackLayout Spacing="12" Padding="0,0,12,0">
                 <VerticalStackLayout Spacing="2">
                     <Label Text="{Binding ContractTitle}" FontAttributes="Bold" />
                     <Label Text="{Binding SupplierName}" Style="{StaticResource MutedLabel}" IsVisible="{Binding HasSupplier}" />
@@ -31,7 +32,9 @@
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <VerticalStackLayout Spacing="2" VerticalOptions="Center">
                                     <Label Text="{Binding Label}" Style="{StaticResource MutedLabel}" />
-                                    <views:SelectableLabel Text="{Binding Value}" LineBreakMode="CharacterWrap" />
+                                    <!-- The text colour is set here: the implicit Label style does not apply to a derived type. -->
+                                    <views:SelectableLabel Text="{Binding Value}" LineBreakMode="CharacterWrap"
+                                                           TextColor="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
                                 </VerticalStackLayout>
                                 <Button Grid.Column="1" Text="{Binding ButtonText}" Command="{Binding CopyCommand}"
                                         Style="{StaticResource SecondaryButton}" VerticalOptions="Center" MinimumWidthRequest="132"
@@ -56,14 +59,15 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
+
+                <!-- The buttons scroll with the content: pinned they leave too little room on a phone in landscape. -->
+                <VerticalStackLayout Spacing="8">
+                    <Button Text="{Binding OpenContractText}" Command="{Binding OpenContractCommand}" Style="{StaticResource TextButton}"
+                            HorizontalOptions="Start" />
+                    <Button Text="{Binding CloseText}" Command="{Binding CloseCommand}" Style="{StaticResource SecondaryButton}"
+                            HorizontalOptions="End" views:CompactFill.Enabled="True" />
+                </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
-
-        <VerticalStackLayout Grid.Row="2" Spacing="8">
-            <Button Text="{Binding OpenContractText}" Command="{Binding OpenContractCommand}" Style="{StaticResource TextButton}"
-                    HorizontalOptions="Start" />
-            <Button Text="{Binding CloseText}" Command="{Binding CloseCommand}" Style="{StaticResource SecondaryButton}"
-                    HorizontalOptions="End" views:CompactFill.Enabled="True" />
-        </VerticalStackLayout>
     </Grid>
 </ContentView>
