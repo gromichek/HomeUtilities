@@ -95,6 +95,20 @@ public class PaymentsViewModelTests : IDisposable
         Assert.DoesNotContain(vm.Items, i => i.Id == _lastYear.Id);
     }
 
+    // T-063: the language service sends the message after the culture of the UI thread has changed.
+    [Fact]
+    public async Task LanguageChange_WritesTheLoadedRowsAgainWithTheNewCulture()
+    {
+        Pay(1234.56m, new DateOnly(2026, 11, 2), _water.Id);
+        var vm = await LoadAsync();
+        Assert.Equal(Money("1,234.56"), vm.Items[0].AmountText);
+
+        CultureInfo.CurrentCulture = new CultureInfo("ru-RU");
+        _kit.Kit.Language.SetLanguage("ru");
+
+        Assert.Equal("1\u00A0234,56\u00A0Currency_Symbol_EUR [ru]", vm.Items[0].AmountText);
+    }
+
     [Fact]
     public async Task Row_OfAPaymentForTwoBillsOfDifferentContracts_SaysSeveralContracts()
     {
