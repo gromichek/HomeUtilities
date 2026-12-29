@@ -26,6 +26,8 @@
   the real data. No `secrets.json` and no `signing.props` there; releases are built in the owner's folder.
 - Start the app **only** with `scripts\run-test-app.ps1` (`-Sample -Language ru` = invented data, `-NoBuild` = last build,
   `-Reset` = start over). The window shows TEST.
+- Timing runs (T-060): `scripts\run-test-app.ps1 -DataFolder .testdata\perf -Data large -Perf -Repeat 5`, about 3 minutes each, the PC must not be used.
+- `gh` is not installed there: push the branch and save the PR text as `.testdata\reports\T-NNN.md`; the lead opens the PR.
 - Never open, copy or change `%LocalAppData%\HomeUtilities.App`. Screenshots are taken only of the TEST window.
 - The session checks its work itself (CLAUDE.md, "Check your work yourself"): runs the steps, takes screenshots, looks at them.
 - Screenshots go to `.testdata\screenshots\T-NNN\` (git-ignored, the lead can read them there) and are never committed. Capture the TEST
