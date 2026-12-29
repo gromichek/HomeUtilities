@@ -27,6 +27,8 @@ public sealed class OverviewChartView : ContentView
     public static readonly BindableProperty TappedCommandProperty = BindableProperty.Create(
         nameof(TappedCommand), typeof(ICommand), typeof(OverviewChartView), null);
 
+    private bool _builtDark;
+
     public OverviewChartView()
     {
         // The drawing uses the colours of the theme at the time of the build: build again when the theme changes.
@@ -35,6 +37,12 @@ public sealed class OverviewChartView : ContentView
             if (Application.Current is { } app)
             {
                 app.RequestedThemeChanged += OnThemeChanged;
+            }
+
+            // The theme may have changed while the page was hidden (its page is kept, T-061).
+            if (Content is not null && _builtDark != IsDark)
+            {
+                Rebuild();
             }
         };
         Unloaded += (_, _) =>
@@ -88,6 +96,7 @@ public sealed class OverviewChartView : ContentView
             return;
         }
 
+        _builtDark = IsDark;
         var text = ResourceColor("TextLight", "TextDark", Colors.Gray);
         var muted = ResourceColor("MutedLight", "MutedDark", Colors.Gray);
         var accent = ResourceColor("PrimaryLight", "PrimaryDark", Colors.SteelBlue);

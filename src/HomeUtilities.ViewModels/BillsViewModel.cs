@@ -122,6 +122,8 @@ public sealed partial class BillsViewModel : MasterDetailViewModel<BillEditViewM
         RefreshTexts();
     }
 
+    private (Guid?, Guid?, BillStatusFilter, PeriodFilter) _shownFilter;
+
     /// <summary>The collapsible block around the filters (summary line when collapsed).</summary>
     public FilterPanelViewModel FilterPanel { get; }
 
@@ -375,8 +377,22 @@ public sealed partial class BillsViewModel : MasterDetailViewModel<BillEditViewM
         ItemsSync.Update(Items, items, item => item.Id);
     }
 
+    // The page is kept (T-061), and "All bills" pages change the shared filters meanwhile: show what they are now.
+    public override async Task OnAppearingAsync()
+    {
+        await base.OnAppearingAsync();
+        if (IsLoaded && _shownFilter != CurrentFilter())
+        {
+            RebuildItems();
+        }
+    }
+
+    private (Guid?, Guid?, BillStatusFilter, PeriodFilter) CurrentFilter() =>
+        (_filter.PropertyId, _filter.CategoryId, _filter.Status, Period.Current);
+
     private void RebuildItems()
     {
+        _shownFilter = CurrentFilter();
         var today = _clock.Today;
         var rows = new List<(Bill Bill, BillState State)>();
         foreach (var bill in _bills)

@@ -372,10 +372,11 @@ public sealed partial class SettingsViewModel : ViewModelBase, IRecipient<Layout
         ErrorLogCountText = _localizer.Get("SettingsValueErrorLog", CountLogEntries());
     }
 
-    public override Task OnAppearingAsync()
+    /// <summary>The page is kept (T-061): the Sync part listens to the engine again and its row is brought up to date.</summary>
+    public override async Task OnAppearingAsync()
     {
+        await Sync.OnAppearingAsync();
         RefreshSectionValues();
-        return Task.CompletedTask;
     }
 
     /// <summary>Leaving the Settings list: the Sync part stops listening to the singleton sync engine (C11).</summary>

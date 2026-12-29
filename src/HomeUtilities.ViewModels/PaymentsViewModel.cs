@@ -91,6 +91,8 @@ public sealed partial class PaymentsViewModel : MasterDetailViewModel<PaymentEdi
         RefreshTexts();
     }
 
+    private (Guid?, Guid?, PeriodFilter) _shownFilter;
+
     /// <summary>The collapsible block around the filters (summary line when collapsed).</summary>
     public FilterPanelViewModel FilterPanel { get; }
 
@@ -239,8 +241,21 @@ public sealed partial class PaymentsViewModel : MasterDetailViewModel<PaymentEdi
         ItemsSync.Update(Items, items, item => item.Id);
     }
 
+    // The page is kept (T-061), and "All payments" pages change the shared filters meanwhile: show what they are now.
+    public override async Task OnAppearingAsync()
+    {
+        await base.OnAppearingAsync();
+        if (IsLoaded && _shownFilter != CurrentFilter())
+        {
+            RebuildItems();
+        }
+    }
+
+    private (Guid?, Guid?, PeriodFilter) CurrentFilter() => (_filter.PropertyId, _filter.ContractId, Period.Current);
+
     private void RebuildItems()
     {
+        _shownFilter = CurrentFilter();
         var rows = _payments.Where(Matches).ToList();
         _paging.Track($"{_filter.PropertyId}|{_filter.ContractId}|{Period.Current}");
         SetItems(

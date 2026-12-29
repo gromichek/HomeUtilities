@@ -848,6 +848,22 @@ public class OverviewViewModelTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task A_database_error_is_tried_again_on_the_next_appearance()
+    {
+        var vm = Create();
+        _initializer.Failure = new InvalidOperationException("locked");
+        await vm.OnAppearingAsync();
+        Assert.Equal(0, _loader.Loads);
+
+        _initializer.Failure = null;
+        await vm.OnAppearingAsync();
+
+        Assert.Equal(2, _initializer.Calls);
+        Assert.Equal(1, _loader.Loads);
+        Assert.Equal(string.Empty, vm.DatabaseStatusText);
+    }
+
     private sealed class FakeInitializer : IDatabaseInitializer
     {
         public int Calls { get; private set; }

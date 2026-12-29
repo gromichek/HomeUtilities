@@ -18,6 +18,9 @@ public sealed class Sparkline : GraphicsView
         WidthRequest = 96;
         HeightRequest = 32;
         InputTransparent = true;
+
+        // Picks the colour of the current theme again: it may have changed while the page was hidden (T-061).
+        Loaded += (_, _) => Update();
     }
 
     public SparklineData? Data

@@ -38,6 +38,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(Routes.EqualizedSettlement, typeof(EqualizedSettlementPage));
         BindingContext = viewModel;
         Navigating += OnNavigating;
+        Navigated += OnNavigated;
         ApplyToolbarColors();
         ApplyStatusBar();
         if (Application.Current is { } app)
@@ -102,6 +103,21 @@ public partial class AppShell : Shell
             // Cosmetic only: a platform without a status bar API must not stop the app.
         }
 #endif
+    }
+
+    // The section pages are kept (T-061): tell the view model that the user came from another section.
+    private void OnNavigated(object? sender, ShellNavigatedEventArgs e)
+    {
+        var entered = e.Source is ShellNavigationSource.ShellItemChanged or ShellNavigationSource.ShellSectionChanged or ShellNavigationSource.ShellContentChanged;
+        if (CurrentPage is PageBase page)
+        {
+            page.EnteredFromMenu = entered;
+        }
+
+        if (entered && CurrentPage?.BindingContext is ISectionEntered section)
+        {
+            section.OnSectionEntered();
+        }
     }
 
     // One central check for every way out of a page: menu item, toolbar / hardware Back, in-app "..". Pushing a page
