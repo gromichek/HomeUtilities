@@ -141,10 +141,38 @@ public sealed partial class ReadingsViewModel : ViewModelBase, IUnsavedChangesGu
     /// </summary>
     public void OnSectionEntered()
     {
-        if (!HasUnsavedValues)
+        if (HasUnsavedValues)
         {
-            ReadingDate = _clock.Today;
+            return;
         }
+
+        ReadingDate = _clock.Today;
+
+        // A photo or note without a value stays during the day; on another day it would end up with a later reading.
+        if (_leftOn is { } day && day != _clock.Today)
+        {
+            ClearEntries();
+        }
+    }
+
+    // The day the page was hidden last.
+    private DateOnly? _leftOn;
+
+    public override Task OnDisappearingAsync()
+    {
+        _leftOn = _clock.Today;
+        return base.OnDisappearingAsync();
+    }
+
+    private void ClearEntries()
+    {
+        foreach (var row in Groups.SelectMany(g => g.Cards).SelectMany(c => c.Rows))
+        {
+            row.Clear();
+        }
+
+        ClearPhotos();
+        OnPropertyChanged(nameof(HasUnsavedValues));
     }
 
     public bool HasProperties => Properties.Count > 0;
@@ -316,13 +344,7 @@ public sealed partial class ReadingsViewModel : ViewModelBase, IUnsavedChangesGu
             case UnsavedChangesChoice.Save:
                 return await TrySaveAllAsync();
             case UnsavedChangesChoice.DontSave:
-                foreach (var row in Groups.SelectMany(g => g.Cards).SelectMany(c => c.Rows))
-                {
-                    row.Clear();
-                }
-
-                ClearPhotos();
-                OnPropertyChanged(nameof(HasUnsavedValues));
+                ClearEntries();
                 return true;
             default:
                 return false;
