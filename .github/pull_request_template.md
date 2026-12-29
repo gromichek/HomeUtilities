@@ -26,5 +26,11 @@ T-NNN: <title> — `docs/tasks/T-NNN-....md`
 ## User guide
 <!-- Which sections of docs/user-guide/en.md and ru.md were added/changed. "n/a" if nothing visible changed -->
 
+## Checked by me
+<!-- In the running test app: step - what was seen - result; name the screenshots. Not started (cloud session)? Say so -->
+
+## Not checked
+<!-- What nobody has looked at yet, and why -->
+
 ## Manual test steps for the owner
-<!-- For UI changes: exact steps and expected result. "n/a" otherwise -->
+<!-- Only what a session cannot do (real data, phone, sync, feel): at most 3 short steps, or "none" -->
