@@ -274,7 +274,9 @@ Open a property → card **Contracts** → **Add contract**.
   save, or **Contract only** to leave them as they are; closing the question cancels the save. Bills or templates you put into
   another category yourself, and the lines of a bill that have their own category, are never changed. There is no Undo — change
   the category back the same way if you made a mistake. The question does not appear when nothing would change.
-- **Account:** customer number, contract number, portal login (no password).
+- **Account:** customer number, contract number, portal login (no password). They are what you need at the supplier's
+  site: the button **Account** shows them with a **Copy** button each, together with the contract's and the supplier's
+  links — see [Supplier account](#supplier-account).
 - **Billing:**
   - *Billing mode* — **By consumption** (meters), **Fixed fee**, **Equalized payments** (the same amount every month,
     settled once a year), **Tax (annual amount)**.
@@ -366,6 +368,9 @@ Menu **Readings**: the fastest way to enter monthly values.
    register has a note. A photo or note without a value is not a reading yet: it stays on the card until the end of the day, then it
    is removed. The **history icon** in the card header (or a tap on the title) opens the history of the meter. On a phone in landscape the keyboard of a number field no longer fills the whole screen
    (text fields keep the big full-screen keyboard): the field stays visible and `,` and `.` can be typed as in portrait.
+
+Each meter has a coloured dot for its kind — cold water blue, hot water orange, electricity, gas, heat and other in
+their own colours; under the title of the history the kind is also written out (*Cold water*, *Hot water*…).
 
 Tap a meter to see its reading history; tap a reading to edit it (date, value, kind, note, submitted). Initial and
 final readings belong to a meter replacement and cannot be deleted. A long history (twenty years of monthly readings) opens
@@ -465,6 +470,15 @@ stored here — the numbers are calculated every time you open the screen from y
 they always follow the latest data. The supplier's bill is entered on the [Bills](#13-bills) screen and compared with
 these numbers.
 
+**The month in one place.** The whole monthly routine can be done on this screen:
+
+1. Choose the property and the month.
+2. On a contract's card press **New bill**, type the supplier's amount and save — you come back to the same card, which
+   now shows the bill.
+3. If you need to sign in at the supplier's site, press **Account** on the card: copy the numbers and open the portal
+   or the payment page (see [Supplier account](#supplier-account)).
+4. When you have paid, press **Mark as paid** on the card.
+
 **Where the numbers come from:** readings → consumption (end reading − start reading) → × price from the tariff →
 net amount → VAT → total. Area-based and per-resident lines use the property's parameters (area, declared residents)
 valid on the first day of the month; fixed lines are one month's price; a line *From the supplier's bill* has no
@@ -539,9 +553,14 @@ In the contract editor the tariff card has a **Show charges** button that opens 
 property, scrolled to that contract.
 
 **The bill of the month.** Under the header of each card you see either the bill — *Bill: 46,02 € · +0,92 € · Paid ✓*
-(the total, the difference to the calculation, the status); tap it to open the bill — or the button **New bill**. It
-opens a new bill with the contract and the month already chosen, and the calculated total shown in the empty *Total*
-field as a hint (you still type the real amount from the supplier's bill).
+(the total, the difference to the calculation, the status in words, the same as in [Bills](#13-bills)); tap it to open
+the bill — or the button **New bill**. It opens a new bill with the contract and the month already chosen, and the
+calculated total shown in the empty *Total* field as a hint (you still type the real amount from the supplier's bill).
+
+While the month's bill has something open, the card has **Mark as paid**: the same one-tap payment as in the Bills list,
+with **Undo** in the message at the bottom (see [Paid, Undo and Remove payment](#paid-undo-and-remove-payment)). Only the
+bill line of the card changes; the month, the open cards and your place on the screen stay. A draft is confirmed first
+(open it with a tap). Every card also has **Account**, with or without a bill.
 
 ## 13. Bills
 
@@ -585,6 +604,19 @@ the list shows only the bills of that category, that property and that month.
 25–28 October, bill arrives in November → the bill is for **October**. Services paid **in advance** (internet, TV; set
 on the contract as *In advance*) belong to the month they are for: paid in October for November → **November**. A bill that arrives in its own month (*In the service month*) belongs to that month. The
 editor suggests the right month for the contract and you can change it with ‹ › or by tapping the month.
+
+### Supplier account
+
+The button **Account** opens the dialog **Supplier account** for the contract of the bill or card: the contract and the
+supplier, then **Customer number**, **Contract number** and **Portal login** (only the filled ones), each with a
+**Copy** button, and the links of the contract and of its supplier — customer portal, pay online, submit readings,
+tariffs, website, other. A link of the contract replaces the supplier's link of the same kind. Tap a link to open it in
+the browser. Copying and opening a link leave the dialog open, so you can go to the browser, come back and copy the next
+value; **Close**, ✕ or Back close it. **Open contract** takes you to the contract to fill in what is missing. The app
+never stores passwords — let your browser remember them.
+
+You find the button on the [Charges](#12-charges) cards, on unpaid bills and drafts in the Bills list, and in the bill
+editor next to the contract (what you have typed into the bill stays). A bill without a contract has no account.
 
 ### Bill kinds
 
