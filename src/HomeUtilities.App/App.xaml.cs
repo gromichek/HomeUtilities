@@ -26,7 +26,8 @@ public partial class App : Application
     {
         _ = languageService.CurrentLanguage;
         ViewModelBase.ErrorReporter = errorReporter;
-        PerformanceLog.Sink = errorLog;
+        // Timing lines only in test mode; the error log of the real app holds errors only (owner 2026-12-29).
+        PerformanceLog.Sink = AppDataLocation.Current.IsTest ? errorLog : null;
         ViewModelBase.DataChanges = dataChanges;
         ViewModelBase.GateClock = clock;
         PerformanceLog.AppStarted = ProcessStart();

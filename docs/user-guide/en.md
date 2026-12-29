@@ -1712,9 +1712,7 @@ are real dates, so Excel or LibreOffice can sum and sort them.
 ### Error log
 
 **Settings → Error log**: if the app reports an error, tap **Copy log** and send the text to the developer. The page says how
-many entries the log holds. Besides errors the log contains lines *Performance: <screen> <ms> ms (<n> items)*: the app notes
-there when a screen needed 0.3 s or more to show its data (and once per start how long it took until the Overview appeared). They
-help to find slow screens — send them together with the log. **Clear** empties the log after a confirmation (*Clear the error log? The entries cannot be restored.*).
+many entries the log holds. Lines *Performance: …* come from an older version; the app no longer writes them. **Clear** empties the log after a confirmation (*Clear the error log? The entries cannot be restored.*).
 
 ### Installing a new version
 
@@ -1860,5 +1858,5 @@ empty ([Contracts](#7-contracts), [Bills](#13-bills)).
 
 ### The app shows an error or feels slow
 
-*Settings → Error log* → **Copy log** and send the text to the developer. Lines starting with *Performance:* tell which screen was slow
-([Error log](#error-log)).
+*Settings → Error log* → **Copy log** and send the text to the developer
+([Error log](#error-log)). If a screen is slow, write which one and what you did before.

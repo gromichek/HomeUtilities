@@ -5,15 +5,15 @@ namespace HomeUtilities.ViewModels;
 
 /// <summary>
 /// Lightweight timing of page loads (T-028b). Anything slower than <see cref="Threshold"/> is written to the error log as
-/// <c>Performance: &lt;page/VM&gt; &lt;ms&gt; ms (&lt;items&gt; items)</c>, so the owner can copy the lines from Settings → Error log.
-/// Cheap enough to stay on in Release.
+/// <c>Performance: &lt;page/VM&gt; &lt;ms&gt; ms (&lt;items&gt; items)</c>, but only in test
+/// mode (T-059): in normal mode <see cref="Sink"/> is null.
 /// </summary>
 public static class PerformanceLog
 {
     /// <summary>Loads at or above this duration are logged.</summary>
     public static readonly TimeSpan Threshold = TimeSpan.FromMilliseconds(300);
 
-    /// <summary>Where slow loads go; set once at app startup. When null (unit tests) nothing is logged.</summary>
+    /// <summary>Where slow loads go; set at app startup in test mode only. When null nothing is logged.</summary>
     public static IErrorLog? Sink { get; set; }
 
     /// <summary>The line written for a slow load, e.g. <c>Performance: BillsViewModel 412 ms (100 items)</c>.</summary>
