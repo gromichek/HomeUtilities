@@ -27,6 +27,7 @@ What can be tested without the App project, e.g. a view model that was loaded in
 ## Check it yourself (CLAUDE.md)
 Test app, `-Data sample`: visit all 10 sections in Russian, switch to English, visit all again **without a restart**, open a bill, a contract, a report and a choice dialog; switch
 back to Russian and repeat. Look for every leftover text, number and date of the other language. Screenshots of each section. Then restart: the language is kept.
+The same on the Android emulator (`HomeUtilitiesTest`, T-064) when T-064 is merged; otherwise list Android under "Not checked".
 
 ## Acceptance criteria
 Tests green, zero warnings, CI green on both platforms; no leftover of the old language in the check above. User guide only if it says that a restart is needed. If `gh` is not
