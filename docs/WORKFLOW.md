@@ -35,7 +35,8 @@
 - Controlling mouse and keyboard: only the TEST window. Close only programs you started yourself (by process id); never the owner's own
   HomeUtilities.
 - **Android: only an emulator.** Never install a build on the owner's phone or tablet: it has the same application id and would replace the app with
-  his real data. If no emulator is set up, write the Android part under "Not checked".
+  his real data. Only the virtual device `HomeUtilitiesTest` (T-064, `scripts\run-test-android.ps1`), named in every `adb` command (`-s`); the
+  owner's other emulators may hold his data. **Every task that changes a screen or navigation is checked there too**, once T-064 is merged.
 - The owner cannot use the PC during UI checks: say beforehand roughly how long they take.
 - Python is installed on the owner's PC and may be used for helper scripts; the app, its tests and `scripts/` do not depend on it.
 
