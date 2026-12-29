@@ -24,6 +24,8 @@ public sealed class ReportChartsView : ContentView
         string.Empty,
         propertyChanged: (view, _, _) => ((ReportChartsView)view).Rebuild(((ReportChartsView)view).Charts));
 
+    private bool _builtDark;
+
     public ReportChartsView()
     {
         // The drawing uses the colours of the theme at the time of the build: build again when the theme changes.
@@ -32,6 +34,12 @@ public sealed class ReportChartsView : ContentView
             if (Application.Current is { } app)
             {
                 app.RequestedThemeChanged += OnThemeChanged;
+            }
+
+            // The theme may have changed while the page was hidden (its page is kept, T-061).
+            if (Content is not null && _builtDark != IsDark)
+            {
+                Rebuild(Charts);
             }
         };
         Unloaded += (_, _) =>
@@ -71,6 +79,7 @@ public sealed class ReportChartsView : ContentView
             return;
         }
 
+        _builtDark = IsDark;
         var stack = new VerticalStackLayout { Spacing = 16 };
         foreach (var chart in charts)
         {

@@ -258,26 +258,20 @@ public static class MauiProgram
         builder.Services.AddTransient<VatRatesViewModel>();
         builder.Services.AddTransient<VatRateEditViewModel>();
         builder.Services.AddTransient<Func<VatRateEditViewModel>>(sp => () => sp.GetRequiredService<VatRateEditViewModel>());
-        builder.Services.AddTransient<ReportsPage>();
-        builder.Services.AddTransient<OverviewPage>();
-        builder.Services.AddTransient<SettingsPage>();
+        // The pages of the menu sections (Overview, Properties, Suppliers, Readings, Charges, Bills, Payments, Reports, Help,
+        // Settings) must NOT be registered here (T-061). Shell takes a registered page from this container and throws it away
+        // when another section is shown; an unregistered one it creates itself (constructor injection works the same) and
+        // keeps. Their view models stay registered. A test checks this file.
         builder.Services.AddTransient<SettingsSectionPage>();
-        builder.Services.AddTransient<HelpPage>();
-        builder.Services.AddTransient<PropertiesPage>();
         builder.Services.AddTransient<PropertyEditPage>();
         builder.Services.AddTransient<ContractEditPage>();
         builder.Services.AddTransient<MeterEditPage>();
-        builder.Services.AddTransient<ReadingsPage>();
-        builder.Services.AddTransient<ChargesPage>();
         builder.Services.AddTransient<EqualizedSettlementPage>();
         builder.Services.AddTransient<ReadingHistoryPage>();
-        builder.Services.AddTransient<SuppliersPage>();
         builder.Services.AddTransient<SupplierEditPage>();
-        builder.Services.AddTransient<BillsPage>();
         builder.Services.AddTransient<BillEditPage>();
         builder.Services.AddTransient<BillTemplatesPage>();
         builder.Services.AddTransient<BillTemplateEditPage>();
-        builder.Services.AddTransient<PaymentsPage>();
         builder.Services.AddTransient<PaymentEditPage>();
         builder.Services.AddTransient<CategoriesPage>();
         builder.Services.AddTransient<CategoryEditPage>();

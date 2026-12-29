@@ -15,7 +15,7 @@ namespace HomeUtilities.ViewModels;
 /// The readings screen: pick a property, type the new value of every register, see consumption and warnings,
 /// save all at once, open the supplier's submit page and mark the readings as submitted.
 /// </summary>
-public sealed partial class ReadingsViewModel : ViewModelBase, IUnsavedChangesGuarded
+public sealed partial class ReadingsViewModel : ViewModelBase, IUnsavedChangesGuarded, ISectionEntered
 {
     /// <summary>Settings key of the last selected property.</summary>
     public const string LastPropertyKey = "readings.last_property";
@@ -133,6 +133,18 @@ public sealed partial class ReadingsViewModel : ViewModelBase, IUnsavedChangesGu
     {
         _requestedPropertyId = propertyId;
         ReadingDate = date;
+    }
+
+    /// <summary>
+    /// The reading date starts at today on every visit of the section, so that a date chosen earlier (or yesterday's, after
+    /// midnight) is not used for new readings by mistake. Typed values keep their date.
+    /// </summary>
+    public void OnSectionEntered()
+    {
+        if (!HasUnsavedValues)
+        {
+            ReadingDate = _clock.Today;
+        }
     }
 
     public bool HasProperties => Properties.Count > 0;

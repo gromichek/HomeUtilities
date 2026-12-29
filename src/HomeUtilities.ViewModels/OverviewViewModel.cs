@@ -349,6 +349,8 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRecipient<Layout
         }
 
         _initializationStarted = true;
+        _databaseError = string.Empty;
+        RefreshDatabaseStatus();
         try
         {
             await _databaseInitializer.InitializeAsync();
@@ -357,6 +359,9 @@ public sealed partial class OverviewViewModel : ViewModelBase, IRecipient<Layout
         {
             _databaseError = ex.Message;
             RefreshDatabaseStatus();
+
+            // The page is kept (T-061): the next visit tries again instead of showing the error for ever.
+            _initializationStarted = false;
         }
     }
 
