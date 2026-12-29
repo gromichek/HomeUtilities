@@ -62,6 +62,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IReportDataLoader, ReportDataLoader>();
         services.AddSingleton<IDatabaseInitializer, DatabaseInitializer>();
         services.AddSingleton<ISampleDataGenerator, SampleDataGenerator>();
+        services.AddSingleton<LargeSampleDataGenerator>();
         return services;
     }
 }

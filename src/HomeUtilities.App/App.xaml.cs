@@ -64,6 +64,12 @@ public partial class App : Application
         StartReminders(window);
         StartAutomaticBackup(window);
         StartSync(window);
+#if WINDOWS
+        if (location.PerfRepeat is { } repeat)
+        {
+            Services.Perf.PerfRunner.Start(window, _services, location.TestFolder!, repeat);
+        }
+#endif
         return window;
     }
 
