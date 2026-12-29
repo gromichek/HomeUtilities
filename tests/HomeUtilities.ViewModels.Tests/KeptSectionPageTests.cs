@@ -48,6 +48,30 @@ public class KeptSectionPageTests
         Assert.Equal(Today, vm.ReadingDate);
     }
 
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    public async Task PhotoAndNoteWithoutAValueStayOnlyOnTheSameDay(int daysAway, bool kept)
+    {
+        var kit = new ContractTestKit(Today);
+        var meter = new Meter { PropertyId = kit.Property.Id, Resource = MeterResource.ColdWater, Unit = MeterUnit.M3, InstalledOn = new DateOnly(2020, 1, 1) };
+        meter.Registers.Add(MeterRegister.CreateDefault(meter.Id));
+        kit.Meters.Stored.Add(meter);
+        var vm = kit.CreateReadings();
+        await vm.ReloadAsync();
+        var card = vm.Groups.Single().Cards.Single();
+        card.Photo = FakeMediaService.Photo("meter.jpg", "image/jpeg");
+        card.Rows.Single().NoteText = "note";
+
+        await vm.OnDisappearingAsync();
+        kit.Clock.Today = Today.AddDays(daysAway);
+        vm.OnSectionEntered();
+
+        Assert.Equal(kept, card.HasPhoto);
+        Assert.Equal(kept ? "note" : string.Empty, card.Rows.Single().NoteText);
+        Assert.Equal(Today.AddDays(daysAway), vm.ReadingDate);
+    }
+
     [Fact]
     public async Task ReadingDateStaysWhileValuesAreTyped_AndAfterDontSaveNothingIsLeft()
     {

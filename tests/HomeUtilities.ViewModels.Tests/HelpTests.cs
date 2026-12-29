@@ -87,6 +87,17 @@ public class HelpContentServiceTests
     }
 
     [Fact]
+    public async Task LoadAsync_DoesNotAllowZoomingBelowTheNormalSize()
+    {
+        var service = Create(Reader("Text\n"));
+
+        var html = (await service.LoadAsync("en")).Html;
+
+        // HelpPage relies on it: after a rotation it zooms out as far as possible to get the normal text size (T-064).
+        Assert.Contains("minimum-scale=1", html);
+    }
+
+    [Fact]
     public async Task LoadAsync_WrapsEveryTableInItsOwnScrollBlock()
     {
         var service = Create(Reader("| A | B |\n|---|---|\n| 1 | 2 |\n\nText\n\n| C |\n|---|\n| 3 |\n"));

@@ -5,6 +5,8 @@ namespace HomeUtilities.App.Views;
 /// <summary>Forwards the page lifecycle to the view model.</summary>
 public abstract class PageBase : ContentPage
 {
+    private readonly ScrollEnd _scrollEnd = new();
+
     // Every page gets the in-app snackbar: a template with the page content and the snackbar host on top of it.
     // (Not a system notification — those crash the unpackaged Windows app, see docs/UI_GUIDELINES.md §6a.)
     protected PageBase()
@@ -26,6 +28,7 @@ public abstract class PageBase : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        _scrollEnd.Restore(this);
         if (BindingContext is ViewModelBase vm)
         {
             using var activity = ViewModelBase.Activity?.Invoke(); // timing runs only (T-060)
@@ -64,6 +67,7 @@ public abstract class PageBase : ContentPage
     protected override async void OnDisappearing()
     {
         base.OnDisappearing();
+        _scrollEnd.Remember(this);
         if (BindingContext is ViewModelBase vm)
         {
             await vm.OnDisappearingAsync();
