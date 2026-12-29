@@ -81,6 +81,8 @@
                                     </Grid>
                                 </Border>
                                 <Label Text="{Binding SelectedContractName}" FontAttributes="Bold" IsVisible="{Binding IsContractReadOnly}" />
+                                <Button Text="{Binding Texts.AccountText}" Command="{Binding OpenAccountCommand}"
+                                        Style="{StaticResource TextButton}" HorizontalOptions="Start" IsVisible="{Binding ShowAccount}" />
                                 <Label Text="{Binding ContractError}" Style="{StaticResource ErrorLabel}"
                                        IsVisible="{Binding ContractError, Converter={StaticResource HasText}}" />
                             </VerticalStackLayout>

@@ -37,6 +37,9 @@ public static class MauiProgram
             settings.SetString(LanguageService.PreferenceKey, testLanguage);
         }
 
+        // Values of the supplier account dialog can be selected by hand (T-065).
+        Views.SelectableLabel.Map();
+
         var builder = MauiApp.CreateBuilder();
         builder
             .UseMauiApp<App>()
@@ -234,6 +237,7 @@ public static class MauiProgram
         builder.Services.AddTransient<ReadingHistoryViewModel>();
         builder.Services.AddTransient<Func<ReadingHistoryViewModel>>(sp => () => sp.GetRequiredService<ReadingHistoryViewModel>());
         builder.Services.AddSingleton<QuickPayService>();
+        builder.Services.AddSingleton<SupplierAccountOpener>();
         builder.Services.AddSingleton<DeleteUndoSupport>();
         builder.Services.AddSingleton<DraftService>();
         builder.Services.AddSingleton<BillTemplateLauncher>();

@@ -34,6 +34,21 @@
     <Color x:Key="SnackbarTextLight">#F4F5F7</Color>
     <Color x:Key="SnackbarTextDark">#1B1D21</Color>
 
+    <!-- Kind of meter (T-065): the dot next to a meter's name, always with words nearby. At least 3 : 1 against the card in
+         both themes; hot water is orange so that it is not taken for the red of errors. -->
+    <Color x:Key="MeterColdWaterLight">#1565C0</Color>
+    <Color x:Key="MeterColdWaterDark">#64B5F6</Color>
+    <Color x:Key="MeterHotWaterLight">#D84F00</Color>
+    <Color x:Key="MeterHotWaterDark">#FF8A50</Color>
+    <Color x:Key="MeterElectricityLight">#8D6E00</Color>
+    <Color x:Key="MeterElectricityDark">#FFD54F</Color>
+    <Color x:Key="MeterGasLight">#7B1FA2</Color>
+    <Color x:Key="MeterGasDark">#CE93D8</Color>
+    <Color x:Key="MeterHeatLight">#795548</Color>
+    <Color x:Key="MeterHeatDark">#BCAAA4</Color>
+    <Color x:Key="MeterOtherLight">#00796B</Color>
+    <Color x:Key="MeterOtherDark">#4DB6AC</Color>
+
     <Color x:Key="CardLight">#FFFFFF</Color>
     <Color x:Key="CardDark">#2B2F35</Color>
     <!-- Card outlines (R-51, C-08): at least 3 : 1 against the page and the card in both themes — 3.1 : 1 on the page

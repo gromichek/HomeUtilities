@@ -1854,4 +1854,9 @@
   <data name="CardSummaryAutoOff" xml:space="preserve"><value>выключено</value></data>
   <data name="TestModeWindowTitle" xml:space="preserve"><value>{0} — TEST</value></data>
   <data name="TestModeStrip" xml:space="preserve"><value>TEST · тестовые данные: {0}</value></data>
+  <data name="SupplierAccountTitle" xml:space="preserve"><value>Кабинет поставщика</value></data>
+  <data name="SupplierAccountButton" xml:space="preserve"><value>Кабинет</value></data>
+  <data name="SupplierAccountCopy" xml:space="preserve"><value>Копировать</value></data>
+  <data name="SupplierAccountClose" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="SupplierAccountEmpty" xml:space="preserve"><value>Номер клиента, номер договора, логин и ссылки пока не заполнены. Добавьте их в договоре или у поставщика.</value></data>
 </root>

@@ -87,6 +87,12 @@ public sealed class DialogService(ILocalizer localizer, ILayoutModeService layou
                 view.HeightRequest = Math.Min(wanted, limit);
             }
 
+            if (view is SupplierAccountView)
+            {
+                // As tall as its content; a contract with many links scrolls.
+                view.MaximumHeightRequest = host.Height > 0 ? host.Height * 0.85 : ChoiceMaxHeight;
+            }
+
             if (view is ReplaceMeterWizardView)
             {
                 view.HeightRequest = host.Height > 0 ? Math.Min(WizardPopupHeight, host.Height * 0.9) : WizardPopupHeight;
@@ -116,6 +122,7 @@ public sealed class DialogService(ILocalizer localizer, ILayoutModeService layou
     {
         ParameterEditorViewModel => new ParameterEditorView { BindingContext = editor },
         LinkEditorViewModel => new LinkEditorView { BindingContext = editor },
+        SupplierAccountViewModel => new SupplierAccountView { BindingContext = editor },
         CustomFieldEditorViewModel => new CustomFieldEditorView { BindingContext = editor },
         RegisterEditorViewModel => new RegisterEditorView { BindingContext = editor },
         MeterLinkEditorViewModel => new MeterLinkEditorView { BindingContext = editor },

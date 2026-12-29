@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:HomeUtilities.App.Views"
+             xmlns:vm="clr-namespace:HomeUtilities.ViewModels;assembly=HomeUtilities.ViewModels"
+             x:Class="HomeUtilities.App.Views.SupplierAccountView"
+             x:DataType="vm:SupplierAccountViewModel"
+             BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}">
+
+    <!-- Supplier account (T-065): title and ✕, the numbers with their Copy buttons, the links, "Open contract" and "Close". On the
+         phone the dialog frame shows the title and ← instead of the title row. -->
+    <Grid RowDefinitions="Auto,*,Auto" Padding="20" RowSpacing="8">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Label Text="{Binding Title}" Style="{StaticResource SectionHeader}" VerticalOptions="Center" />
+            <Button Grid.Column="1" Style="{StaticResource IconButton}" Text="{StaticResource IconClose}" Command="{Binding CancelCommand}"
+                    ToolTipProperties.Text="{Binding CloseText}" SemanticProperties.Description="{Binding CloseText}" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="12">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding ContractTitle}" FontAttributes="Bold" />
+                    <Label Text="{Binding SupplierName}" Style="{StaticResource MutedLabel}" IsVisible="{Binding HasSupplier}" />
+                </VerticalStackLayout>
+
+                <Label Text="{Binding EmptyText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding IsEmpty}" />
+
+                <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding Fields}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AccountFieldViewModel">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding Label}" Style="{StaticResource MutedLabel}" />
+                                    <views:SelectableLabel Text="{Binding Value}" LineBreakMode="CharacterWrap" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="{Binding ButtonText}" Command="{Binding CopyCommand}"
+                                        Style="{StaticResource SecondaryButton}" VerticalOptions="Center" MinimumWidthRequest="132"
+                                        SemanticProperties.Description="{Binding ButtonDescription}" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="4" IsVisible="{Binding HasLinks}" BindableLayout.ItemsSource="{Binding Links}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:AccountLinkViewModel">
+                            <VerticalStackLayout Spacing="2" Padding="0,4" MinimumHeightRequest="48">
+                                <VerticalStackLayout.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenCommand}" />
+                                </VerticalStackLayout.GestureRecognizers>
+                                <Label Text="{Binding Name}" TextDecorations="Underline"
+                                       TextColor="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />
+                                <Label Text="{Binding Host}" Style="{StaticResource MutedLabel}" FontSize="13" LineBreakMode="CharacterWrap" />
+                                <Label Text="{Binding ErrorText}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" />
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="2" Spacing="8">
+            <Button Text="{Binding OpenContractText}" Command="{Binding OpenContractCommand}" Style="{StaticResource TextButton}"
+                    HorizontalOptions="Start" />
+            <Button Text="{Binding CloseText}" Command="{Binding CloseCommand}" Style="{StaticResource SecondaryButton}"
+                    HorizontalOptions="End" views:CompactFill.Enabled="True" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentView>

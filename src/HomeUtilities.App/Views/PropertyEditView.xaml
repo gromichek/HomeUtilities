@@ -177,7 +177,10 @@
                                                                 <Setter Property="Opacity" Value="0.6" />
                                                             </DataTrigger>
                                                         </VerticalStackLayout.Triggers>
-                                                        <Label Text="{Binding Title}" FontAttributes="Bold" />
+                                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                            <views:MeterResourceDot Resource="{Binding Resource}" VerticalOptions="Center" />
+                                                            <Label Grid.Column="1" Text="{Binding Title}" FontAttributes="Bold" />
+                                                        </Grid>
                                                         <Label Text="{Binding SerialText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding HasSerial}" />
                                                         <Label Text="{Binding RegistersText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding HasRegisters}" />
                                                         <Label Text="{Binding RemovedText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding IsRemoved}" />
