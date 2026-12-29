@@ -101,6 +101,11 @@ public sealed partial class SampleDataGenerator(
         cPowerCottage.ReadingDayTo = cPowerCottage.ReadingDayFrom + 3;
         cPowerCottage.ReadingReminderDay = cPowerCottage.ReadingDayFrom + 1;
         cPowerGarage.BillDay = 1;
+        // Everything the "Supplier account" dialog can show: a login and links of its own, which override the supplier's.
+        cWater.PortalLogin = "demo.tenant@example.com";
+        cWater.Links.Add(new Link { OwnerId = cWater.Id, Kind = LinkKind.CustomerPortal, Url = "https://my.riverside.example.com/account", SortOrder = 0 });
+        cWater.Links.Add(new Link { OwnerId = cWater.Id, Kind = LinkKind.Other, Title = "Outage notices", Url = "https://www.riverside.example.com/outages", SortOrder = 1 });
+
         foreach (var contract in new[] { cWater, cHeat, cPowerFlat, cWaste, cMaint, cNet, cPowerCottage, cLand, cPowerGarage, cGarageTax })
         {
             await contracts.SaveAsync(contract, ct);

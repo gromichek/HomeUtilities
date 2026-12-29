@@ -26,6 +26,7 @@ public sealed partial class BillsViewModel : MasterDetailViewModel<BillEditViewM
     private readonly ICategoryStore _categoryStore;
     private readonly IPropertyStore _propertyStore;
     private readonly QuickPayService _quickPay;
+    private readonly SupplierAccountOpener? _account;
     private readonly DraftService _drafts;
     private readonly IBillTemplateStore _templateStore;
     private readonly ISnackbarService _snackbar;
@@ -98,7 +99,8 @@ public sealed partial class BillsViewModel : MasterDetailViewModel<BillEditViewM
         ILayoutModeService layoutModeService,
         ISectionSelectionMemory selectionMemory,
         BillFilterState filter,
-        Func<BillEditViewModel> editorFactory)
+        Func<BillEditViewModel> editorFactory,
+        SupplierAccountOpener? account = null)
         : base(navigation, layoutModeService, editorFactory, Routes.BillEdit, selectionMemory)
     {
         _billStore = billStore;
@@ -108,6 +110,7 @@ public sealed partial class BillsViewModel : MasterDetailViewModel<BillEditViewM
         _categoryStore = categoryStore;
         _propertyStore = propertyStore;
         _quickPay = quickPay;
+        _account = account;
         _drafts = drafts;
         _templateStore = templateStore;
         _snackbar = snackbar;
@@ -347,6 +350,9 @@ public sealed partial class BillsViewModel : MasterDetailViewModel<BillEditViewM
         }
     });
 
+    /// <summary>The "Account" button of a row: the supplier account dialog of the bill's contract.</summary>
+    public Task OpenAccountAsync(Guid contractId) => RunSafeAsync(() => _account?.OpenAsync(contractId) ?? Task.CompletedTask);
+
     // ---- Drafts ---------------------------------------------------------------------------------------------------
 
     /// <summary>
@@ -446,7 +452,8 @@ public sealed partial class BillsViewModel : MasterDetailViewModel<BillEditViewM
                     id => SelectCommand.Execute(id),
                     id => _ = MarkPaidAsync(id),
                     id => _ = ConfirmDraftAsync(id),
-                    _clock.Today)),
+                    _clock.Today,
+                    _account is null ? null : contractId => _ = OpenAccountAsync(contractId))),
         ]);
 
         PropertyFilterName = _filter.PropertyId is { } id

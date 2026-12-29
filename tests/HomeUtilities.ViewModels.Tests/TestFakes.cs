@@ -887,8 +887,17 @@ internal sealed class ContractTestKit
     public ReadingsViewModel CreateReadings() =>
         new(Properties, Meters, Contracts, Suppliers, Clock, Localizer, Dialogs, Navigation, Toast, Launcher, Settings, Attachments, Media, CreateHistory);
 
+    public SupplierAccountOpener Account => _account ??= new(Contracts, Suppliers, Localizer, Dialogs, Navigation, Launcher, Clipboard);
+
+    private SupplierAccountOpener? _account;
+
+    public QuickPayService QuickPay => _quickPay ??= new(Bills, Payments, Contracts, Suppliers, Properties, Clock);
+
+    private QuickPayService? _quickPay;
+
     public ChargesViewModel CreateCharges(FakeChargeInputLoader? loader = null, IDataChangeNotifier? changes = null) =>
-        new(Properties, Contracts, Suppliers, Categories, loader ?? ChargeLoader, Settlement, Bills, Payments, Clock, Localizer, Navigation, Settings, Layout, ErrorLog, changes);
+        new(Properties, Contracts, Suppliers, Categories, loader ?? ChargeLoader, Settlement, Bills, Payments, Clock, Localizer, Navigation, Settings, Layout, ErrorLog, changes,
+            QuickPay, Toast, Account);
 
     public BillTemplateEditViewModel CreateTemplateEditor() =>
         new(Templates, Bills, Properties, Contracts, Suppliers, Categories, Clock, Localizer, Dialogs, Navigation, Toast);

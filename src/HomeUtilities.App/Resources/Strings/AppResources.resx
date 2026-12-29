@@ -1854,4 +1854,9 @@ Database size: {1} → {2}.</value></data>
   <data name="CardSummaryAutoOff" xml:space="preserve"><value>off</value></data>
   <data name="TestModeWindowTitle" xml:space="preserve"><value>{0} — TEST</value></data>
   <data name="TestModeStrip" xml:space="preserve"><value>TEST · test data: {0}</value></data>
+  <data name="SupplierAccountTitle" xml:space="preserve"><value>Supplier account</value></data>
+  <data name="SupplierAccountButton" xml:space="preserve"><value>Account</value></data>
+  <data name="SupplierAccountCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="SupplierAccountClose" xml:space="preserve"><value>Close</value></data>
+  <data name="SupplierAccountEmpty" xml:space="preserve"><value>No customer number, contract number, login or links are filled in yet. Add them in the contract or the supplier.</value></data>
 </root>

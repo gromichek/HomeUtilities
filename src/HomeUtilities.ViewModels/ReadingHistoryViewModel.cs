@@ -31,6 +31,14 @@ public sealed partial class ReadingHistoryViewModel : ViewModelBase
     [ObservableProperty]
     private string _subtitle = string.Empty;
 
+    /// <summary>"Cold water", "Hot water"… under the title, so meters of one room are not mixed up (T-065).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasResource))]
+    private string _resourceText = string.Empty;
+
+    [ObservableProperty]
+    private MeterResource _resource;
+
     [ObservableProperty]
     private string _emptyText = string.Empty;
 
@@ -65,6 +73,8 @@ public sealed partial class ReadingHistoryViewModel : ViewModelBase
     public Task UndoOffer { get; private set; } = Task.CompletedTask;
 
     public Guid MeterId { get; private set; }
+
+    public bool HasResource => ResourceText.Length > 0;
 
     /// <summary>Called after a reading was edited or deleted, so that the screen that opened the history can refresh.</summary>
     public Func<Task>? Changed { get; set; }
@@ -120,6 +130,7 @@ public sealed partial class ReadingHistoryViewModel : ViewModelBase
             Groups = [];
             Title = _localizer["ReadingHistoryHeader"];
             Subtitle = string.Empty;
+            ResourceText = string.Empty;
             OnPropertyChanged(nameof(IsEmpty));
             return;
         }
@@ -129,6 +140,8 @@ public sealed partial class ReadingHistoryViewModel : ViewModelBase
         Subtitle = string.IsNullOrWhiteSpace(meter.SerialNumber) || !string.IsNullOrWhiteSpace(meter.Location)
             ? string.Empty
             : MeterNames.Serial(_localizer, meter);
+        Resource = meter.Resource;
+        ResourceText = EnumText.Get(_localizer, meter.Resource);
         var chain = new MeterChain([meter]);
         var unit = EnumText.Get(_localizer, meter.Unit);
 

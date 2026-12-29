@@ -50,8 +50,11 @@ public sealed partial class MeterEditViewModel : PaneEditorViewModel
     private IReadOnlyList<EnumOption> _resources = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedResourceIndex), nameof(ShowContractsHint))]
+    [NotifyPropertyChangedFor(nameof(SelectedResourceIndex), nameof(ShowContractsHint), nameof(ResourceValue))]
     private EnumOption? _selectedResource;
+
+    /// <summary>The chosen kind, for the coloured dot next to it.</summary>
+    public MeterResource ResourceValue => SelectedResource?.As<MeterResource>() ?? MeterResource.ColdWater;
 
     /// <summary>The hint "a hot water meter is usually linked to both contracts" is shown for hot-water meters only (R-33).</summary>
     public bool ShowContractsHint => SelectedResource?.As<MeterResource>() == MeterResource.HotWater;

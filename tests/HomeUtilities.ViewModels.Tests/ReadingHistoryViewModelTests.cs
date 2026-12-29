@@ -1,4 +1,4 @@
-using HomeUtilities.Core.Abstractions;
+﻿using HomeUtilities.Core.Abstractions;
 using HomeUtilities.Core.Domain;
 
 namespace HomeUtilities.ViewModels.Tests;
@@ -44,6 +44,23 @@ public class ReadingHistoryViewModelTests
         var vm = _kit.CreateHistory();
         await vm.LoadAsync(_meter.Id);
         return vm;
+    }
+
+    [Theory]
+    [InlineData(MeterResource.ColdWater)]
+    [InlineData(MeterResource.HotWater)]
+    public async Task The_kind_of_meter_is_named_under_the_title_and_follows_the_language(MeterResource resource)
+    {
+        _meter.Resource = resource;
+        var vm = await LoadAsync();
+
+        Assert.True(vm.HasResource);
+        Assert.Equal(resource, vm.Resource);
+        Assert.Equal(_kit.Localizer["Enum_MeterResource_" + resource], vm.ResourceText);
+
+        _kit.Language.SetLanguage("ru");
+        await vm.ReloadAsync();
+        Assert.Equal(_kit.Localizer["Enum_MeterResource_" + resource], vm.ResourceText);
     }
 
     [Fact]

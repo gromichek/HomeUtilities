@@ -110,9 +110,15 @@
                                         <TapGestureRecognizer Command="{Binding OpenBillCommand}" />
                                     </Label.GestureRecognizers>
                                 </Label>
-                                <Button Text="{Binding EnterBillText}" Command="{Binding EnterBillCommand}"
-                                        Style="{StaticResource TextButton}" HorizontalOptions="Start"
-                                        IsVisible="{Binding ShowEnterBill}" />
+                                <!-- Text buttons under the text (UI_GUIDELINES, list rows with an action): both are short enough for a phone. -->
+                                <HorizontalStackLayout Spacing="24">
+                                    <Button Text="{Binding EnterBillText}" Command="{Binding EnterBillCommand}"
+                                            Style="{StaticResource TextButton}" IsVisible="{Binding ShowEnterBill}" />
+                                    <Button Text="{Binding MarkPaidText}" Command="{Binding MarkPaidCommand}"
+                                            Style="{StaticResource TextButton}" IsVisible="{Binding CanMarkPaid}" />
+                                    <Button Text="{Binding AccountText}" Command="{Binding AccountCommand}"
+                                            Style="{StaticResource TextButton}" IsVisible="{Binding ShowAccount}" />
+                                </HorizontalStackLayout>
 
                                 <!-- Equalized contract: plan, actual charge and the running difference since the last settlement. -->
                                 <Label Text="{Binding EqualizedText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding HasEqualizedText}" />

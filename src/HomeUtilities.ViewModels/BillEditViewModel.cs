@@ -58,6 +58,7 @@ public sealed partial class BillEditViewModel : PaneEditorViewModel
     private readonly IMediaService _media;
     private readonly IPdfTextReader? _pdfReader;
     private readonly IPdfBillLayoutStore? _pdfLayouts;
+    private readonly SupplierAccountOpener? _account;
     private readonly IFileViewer _viewer;
     private readonly QuickPayService _quickPay;
     private readonly IBillTemplateStore _templateStore;
@@ -117,7 +118,7 @@ public sealed partial class BillEditViewModel : PaneEditorViewModel
     private bool _canUseTemplate;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedTypeIndex), nameof(ShowContractRow), nameof(IsKindEditable), nameof(ShowComparison), nameof(TitleRequiredMark))]
+    [NotifyPropertyChangedFor(nameof(SelectedTypeIndex), nameof(ShowContractRow), nameof(IsKindEditable), nameof(ShowComparison), nameof(TitleRequiredMark), nameof(ShowAccount))]
     private bool _isOneOff;
 
     [ObservableProperty]
@@ -128,7 +129,7 @@ public sealed partial class BillEditViewModel : PaneEditorViewModel
     private ChoiceOption? _selectedProperty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SelectedContractName))]
+    [NotifyPropertyChangedFor(nameof(SelectedContractName), nameof(ShowAccount))]
     private ChoiceOption? _selectedContract;
 
     [ObservableProperty]
@@ -301,11 +302,13 @@ public sealed partial class BillEditViewModel : PaneEditorViewModel
         IAttachmentFileSync? fileSync = null,
         DeleteUndoSupport? undo = null,
         IPdfTextReader? pdfReader = null,
-        IPdfBillLayoutStore? pdfLayouts = null)
+        IPdfBillLayoutStore? pdfLayouts = null,
+        SupplierAccountOpener? account = null)
         : base(localizer, dialogs, navigation, snackbar)
     {
         _pdfReader = pdfReader;
         _pdfLayouts = pdfLayouts;
+        _account = account;
         UndoSupport = undo;
         _fileSync = fileSync;
         _bills = bills;
@@ -372,6 +375,14 @@ public sealed partial class BillEditViewModel : PaneEditorViewModel
     public bool ShowFromTemplate => IsNew && CanUseTemplate;
 
     public bool ShowContractRow => !IsOneOff;
+
+    /// <summary>"Account" next to the contract: the supplier account dialog (T-065).</summary>
+    public bool ShowAccount => _account is not null && !IsOneOff && SelectedContract is not null;
+
+    /// <summary>Shows the dialog; what was typed into the bill stays as it is.</summary>
+    [RelayCommand]
+    private Task OpenAccountAsync() => RunSafeAsync(() =>
+        _account is not null && SelectedContract is { } contract ? _account.OpenAsync(contract.Id) : Task.CompletedTask);
 
     public bool IsKindEditable => !IsOneOff;
 

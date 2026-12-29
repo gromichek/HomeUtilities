@@ -26,6 +26,19 @@ public sealed class ColorContrastTests
     [InlineData("OutlineLight", "SurfaceLight")]
     [InlineData("OutlineDark", "CardDark")]
     [InlineData("OutlineDark", "SurfaceDark")]
+    // The dots of the kinds of meter (T-065).
+    [InlineData("MeterColdWaterLight", "CardLight")]
+    [InlineData("MeterColdWaterDark", "CardDark")]
+    [InlineData("MeterHotWaterLight", "CardLight")]
+    [InlineData("MeterHotWaterDark", "CardDark")]
+    [InlineData("MeterElectricityLight", "CardLight")]
+    [InlineData("MeterElectricityDark", "CardDark")]
+    [InlineData("MeterGasLight", "CardLight")]
+    [InlineData("MeterGasDark", "CardDark")]
+    [InlineData("MeterHeatLight", "CardLight")]
+    [InlineData("MeterHeatDark", "CardDark")]
+    [InlineData("MeterOtherLight", "CardLight")]
+    [InlineData("MeterOtherDark", "CardDark")]
     public void CardOutline_HasAtLeastThreeToOneAgainstCardAndPage(string outline, string background)
     {
         var xaml = ColorsXaml();

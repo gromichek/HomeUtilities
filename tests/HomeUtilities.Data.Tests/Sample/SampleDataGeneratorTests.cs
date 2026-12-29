@@ -152,6 +152,13 @@ public class SampleDataGeneratorTests
             Assert.True(ContractValidator.Validate(contract).IsValid, contract.Title);
         }
 
+        // One contract shows everything the "Supplier account" dialog can (T-065).
+        var account = Assert.Single(await rig.Contracts.ListAsync(), c => c.PortalLogin is not null);
+        Assert.NotNull(account.CustomerNumber);
+        Assert.NotNull(account.ContractNumber);
+        Assert.Equal([LinkKind.CustomerPortal, LinkKind.Other], account.Links.OrderBy(l => l.SortOrder).Select(l => l.Kind));
+        Assert.All(account.Links, l => Assert.EndsWith(".example.com", l.TryGetUri()!.Host));
+
         var meters = await AllMetersAsync(rig);
         foreach (var meter in meters)
         {
