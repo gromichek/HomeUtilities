@@ -3,6 +3,7 @@ using HomeUtilities.Core.Abstractions;
 using HomeUtilities.Core.Billing;
 using HomeUtilities.Core.Charges;
 using HomeUtilities.Core.Common;
+using HomeUtilities.Core.Consumption;
 using HomeUtilities.Core.Equalized;
 
 namespace HomeUtilities.ViewModels;
@@ -42,11 +43,13 @@ public sealed class EqualizedSettlementService(
         // One read for all months (T-028h) instead of one database round trip per month.
         var inputs = await loader.LoadManyAsync(requests, ct);
         var charges = new Dictionary<YearMonth, CalculatedCharge>();
+        // Every month reads the same meters: their chains and sorted readings are built once for this run (T-068).
+        var consumption = new ConsumptionCache();
         for (var month = from; month <= to; month = month.AddMonths(1))
         {
             if (inputs.TryGetValue((contractId, month), out var input))
             {
-                charges[month] = ChargeCalculator.Calculate(input);
+                charges[month] = ChargeCalculator.Calculate(input, consumption);
             }
         }
 
