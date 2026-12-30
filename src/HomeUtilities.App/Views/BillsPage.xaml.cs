@@ -1,3 +1,4 @@
+using HomeUtilities.App.Services.Perf;
 using HomeUtilities.Core.Common;
 using HomeUtilities.ViewModels;
 using HomeUtilities.ViewModels.Common;
@@ -12,8 +13,11 @@ public partial class BillsPage : PageBase, IQueryAttributable
 {
     public BillsPage(BillsViewModel viewModel)
     {
+        PerfTrace.Mark("ctor");
         InitializeComponent();
+        PerfTrace.PageBuilt(this);
         BindingContext = viewModel;
+        PerfTrace.Mark("bound");
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)

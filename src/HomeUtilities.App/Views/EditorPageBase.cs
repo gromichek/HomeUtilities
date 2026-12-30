@@ -1,3 +1,4 @@
+using HomeUtilities.App.Services.Perf;
 using HomeUtilities.ViewModels;
 using HomeUtilities.ViewModels.Common;
 
@@ -28,6 +29,7 @@ public abstract class EditorPageBase : PageBase, IQueryAttributable
         }
 
         _queryApplied = true;
+        PerfTrace.Mark("query");
         if (query.TryGetValue(EditorNavigation.EditorParameter, out var editor) && editor is PaneEditorViewModel running)
         {
             BindingContext = running;
@@ -45,6 +47,8 @@ public abstract class EditorPageBase : PageBase, IQueryAttributable
                 : null;
             _ = fresh.LoadSafeAsync(id);
         }
+
+        PerfTrace.Mark("rebound");
     }
 
     /// <summary>Lets a page pass extra query parameters to a fresh editor before it is loaded.</summary>

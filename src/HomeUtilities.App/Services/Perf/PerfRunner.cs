@@ -43,6 +43,8 @@ public sealed class PerfRunner
     private double? _startupMs;
     private string? _commandError;
     private bool _written;
+    private readonly List<string> _traces = [];
+    private string _lastTrace = string.Empty;
 
     private PerfRunner(Window window, IServiceProvider services, string folder, int repeat)
     {
@@ -71,11 +73,23 @@ public sealed class PerfRunner
             // A failed command must not open a dialog that nobody closes.
             ViewModelBase.ErrorReporter = new Recorder(this, _services.GetRequiredService<IErrorLog>());
 
+            PerfTrace.Counting = Environment.GetEnvironmentVariable("HOMEUTILITIES_TEST_TRACE") == "1";
             await UntilAsync(() => Current is OverviewPage { IsLoaded: true, BindingContext: OverviewViewModel { IsLoaded: true } } && _counters.Busy == 0);
             await TwoFramesAsync();
             using (var process = Process.GetCurrentProcess())
             {
                 _startupMs = (DateTime.Now - process.StartTime).TotalMilliseconds;
+            }
+
+            if (PerfTrace.Counting && Shell.Current is { } shell)
+            {
+                shell.DescendantAdded += (_, e) =>
+                {
+                    if (e.Element is IVisualTreeElement element)
+                    {
+                        PerfTrace.Hook(element);
+                    }
+                };
             }
 
             await Task.Delay(StartupSettle);
@@ -234,6 +248,7 @@ public sealed class PerfRunner
                 lock (_lock)
                 {
                     samples.Add(sample);
+                    _traces.Add(string.Create(CultureInfo.InvariantCulture, $"{name}\t{i + 1}\t{_lastTrace}"));
                 }
             }
             catch (Exception ex)
@@ -268,6 +283,8 @@ public sealed class PerfRunner
         var sql = _counters.Sql;
         var contexts = _counters.Contexts;
         var watch = Stopwatch.StartNew();
+        var tap = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000d;
+        PerfTrace.Reset(watch);
 
         await action().WaitAsync(StepLimit);
         double ready;
@@ -281,6 +298,7 @@ public sealed class PerfRunner
             }
 
             ready = watch.Elapsed.TotalMilliseconds;
+            PerfTrace.Mark("ready");
 
             // Work that is started late belongs to the step: wait until nothing happens any more.
             while (_counters.Busy == 0 && (_counters.Quiet < Quiet || heartbeat.SinceBlock < Quiet))
@@ -299,7 +317,46 @@ public sealed class PerfRunner
             throw new InvalidOperationException(error);
         }
 
+        _lastTrace = Trace(tap, ready);
         return new PerfSample(Math.Round(ready, 1), Math.Round(heartbeat.LongestMs, 1), _counters.Sql - sql, _counters.Contexts - contexts);
+    }
+
+    // The marks of the last measured action; with counting on, also what its page consists of.
+    private static string Trace(double tap, double ready)
+    {
+        var marks = string.Join(";", PerfTrace.Marks.Select(m => string.Create(CultureInfo.InvariantCulture, $"{m.Name}={m.Ms:0.0}")));
+        var line = string.Create(CultureInfo.InvariantCulture, $"{tap:0.000}\t{ready:0.0}\t{marks}");
+        if (PerfTrace.Counting && Current is { } page)
+        {
+            var (elements, hidden, borders, shapes) = (0, 0, 0, new HashSet<object>(ReferenceEqualityComparer.Instance));
+            void Walk(IVisualTreeElement element, bool isHidden)
+            {
+                isHidden |= element is VisualElement { IsVisible: false };
+                elements++;
+                hidden += isHidden ? 1 : 0;
+                if (element is Border border)
+                {
+                    borders++;
+                    if (border.StrokeShape is { } shape)
+                    {
+                        shapes.Add(shape);
+                    }
+                }
+
+                foreach (var child in element.GetVisualChildren())
+                {
+                    Walk(child, isHidden);
+                }
+            }
+
+            Walk(page, false);
+            var notifications = PerfTrace.StrokeShapeNotifications;
+            line += string.Create(
+                CultureInfo.InvariantCulture,
+                $"\tarranges={PerfTrace.Arranges};shapeNotifications={PerfTrace.StrokeShapeNotifications};elements={elements};hidden={hidden};borders={borders};shapes={shapes.Count}");
+        }
+
+        return line;
     }
 
     private static Page? Current => Shell.Current?.CurrentPage;
@@ -416,6 +473,7 @@ public sealed class PerfRunner
             var path = Path.Combine(folder, _startedAt.ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture));
             File.WriteAllText(path + ".json", JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
             File.WriteAllText(path + ".md", report.ToMarkdown());
+            File.WriteAllLines(path + ".trace.tsv", _traces);
             return report.Failed;
         }
     }
