@@ -28,8 +28,8 @@
                            IsVisible="{Binding DatabaseStatusText, Converter={StaticResource HasText}}" />
                     <VerticalStackLayout Spacing="4" IsVisible="{Binding ShowPropertyFilter}">
                         <Label Text="{Binding PropertyFilterLabel}" Style="{StaticResource MutedLabel}" />
-                        <Border Padding="12,8" StrokeShape="RoundRectangle 8"
-                                Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}">
+                        <Border views:PressFeedback.Enabled="True" Padding="12,8" StrokeShape="RoundRectangle 8"
+                                Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" MinimumHeightRequest="{StaticResource TouchSize}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding ChoosePropertyFilterCommand}" />
                             </Border.GestureRecognizers>

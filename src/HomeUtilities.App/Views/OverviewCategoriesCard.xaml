@@ -25,7 +25,7 @@
                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding CategoryRows}" Spacing="0">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:CategoryRowViewModel">
-                            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8" MinimumHeightRequest="48"
+                            <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8" MinimumHeightRequest="48"
                                   SemanticProperties.Description="{Binding Description}">
                                 <Grid.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding OpenCommand}" />

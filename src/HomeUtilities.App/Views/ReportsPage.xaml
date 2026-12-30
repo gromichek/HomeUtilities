@@ -26,7 +26,7 @@
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <Label Grid.Column="0" VerticalOptions="Center" Text="{Binding FiltersTitle}" Style="{StaticResource SectionHeader}"
                                IsVisible="{Binding FiltersExpanded}" />
-                        <Label Grid.Column="0" VerticalOptions="Center" Text="{Binding SummaryText}" LineBreakMode="TailTruncation" MaxLines="2"
+                        <Label views:PressFeedback.Enabled="True" Grid.Column="0" VerticalOptions="Center" Text="{Binding SummaryText}" LineBreakMode="TailTruncation" MaxLines="2"
                                IsVisible="{Binding ShowFilterSummary}">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding ToggleFiltersCommand}" />

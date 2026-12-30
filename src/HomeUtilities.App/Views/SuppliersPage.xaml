@@ -27,7 +27,7 @@
             </CollectionView.Footer>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="vm:SupplierItemViewModel">
-                    <Border Style="{StaticResource ListCard}" Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" StrokeThickness="1" Margin="0,4" StrokeShape="RoundRectangle 8">
+                    <Border views:PressFeedback.Enabled="True" Style="{StaticResource ListCard}" Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" StrokeThickness="1" Margin="0,4" StrokeShape="RoundRectangle 8">
                         <Border.Triggers>
                             <DataTrigger TargetType="Border" x:DataType="vm:SupplierItemViewModel" Binding="{Binding IsSelected}" Value="True">
                                 <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />

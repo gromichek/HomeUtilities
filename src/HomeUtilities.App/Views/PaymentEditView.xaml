@@ -32,8 +32,8 @@
                         <views:AdaptiveFieldGrid RowSpacing="8" ColumnSpacing="16" MinColumnWidth="300" MaxColumns="{OnPlatform Default=1, WinUI=2}" SingleColumnMaxWidth="0">
                             <VerticalStackLayout Spacing="8">
                                 <Label Text="{Binding Texts.PropertyLabel}" Style="{StaticResource MutedLabel}" />
-                                <Border Padding="12,10" StrokeShape="RoundRectangle 8" IsVisible="{Binding ShowPropertyChooser}"
-                                        Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}">
+                                <Border views:PressFeedback.Enabled="True" Padding="12,10" StrokeShape="RoundRectangle 8" IsVisible="{Binding ShowPropertyChooser}"
+                                        Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" MinimumHeightRequest="{StaticResource TouchSize}">
                                     <Border.GestureRecognizers>
                                         <TapGestureRecognizer Command="{Binding ChoosePropertyCommand}" />
                                     </Border.GestureRecognizers>
@@ -50,8 +50,8 @@
                             <!-- Contract: a contract of the property, or "No contract" for a payment that covers bills of several contracts. -->
                             <VerticalStackLayout Spacing="8">
                                 <Label Text="{Binding Texts.ContractLabel}" Style="{StaticResource MutedLabel}" />
-                                <Border Padding="12,10" StrokeShape="RoundRectangle 8" IsVisible="{Binding IsContractEditable}"
-                                        Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}">
+                                <Border views:PressFeedback.Enabled="True" Padding="12,10" StrokeShape="RoundRectangle 8" IsVisible="{Binding IsContractEditable}"
+                                        Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" MinimumHeightRequest="{StaticResource TouchSize}">
                                     <Border.GestureRecognizers>
                                         <TapGestureRecognizer Command="{Binding ChooseContractCommand}" />
                                     </Border.GestureRecognizers>
@@ -119,11 +119,11 @@
                         <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding AllocationRows}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:PaymentAllocationRowViewModel">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto" ColumnSpacing="8" MinimumHeightRequest="48">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding EditCommand}" />
+                                        </Grid.GestureRecognizers>
                                         <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
-                                            <VerticalStackLayout.GestureRecognizers>
-                                                <TapGestureRecognizer Command="{Binding EditCommand}" />
-                                            </VerticalStackLayout.GestureRecognizers>
                                             <Label Text="{Binding Text}" />
                                             <Label Text="{Binding Note}" Style="{StaticResource MutedLabel}" FontSize="12" IsVisible="{Binding HasNote}" />
                                         </VerticalStackLayout>

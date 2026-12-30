@@ -37,7 +37,7 @@
                             <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding SwatchesRow1}">
                                 <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ColorSwatchViewModel">
-                                    <Border WidthRequest="36" HeightRequest="36"
+                                    <Border views:PressFeedback.Enabled="True" WidthRequest="36" HeightRequest="36"
                                             StrokeShape="RoundRectangle 18" StrokeThickness="1"
                                             Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}"
                                             BackgroundColor="{Binding Color, Converter={StaticResource HexColor}}"
@@ -58,7 +58,7 @@
                             <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding SwatchesRow2}">
                                 <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ColorSwatchViewModel">
-                                    <Border WidthRequest="36" HeightRequest="36"
+                                    <Border views:PressFeedback.Enabled="True" WidthRequest="36" HeightRequest="36"
                                             StrokeShape="RoundRectangle 18" StrokeThickness="1"
                                             Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}"
                                             BackgroundColor="{Binding Color, Converter={StaticResource HexColor}}"

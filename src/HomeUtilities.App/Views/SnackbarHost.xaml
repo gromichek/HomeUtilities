@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:HomeUtilities.App.Views"
              xmlns:vm="clr-namespace:HomeUtilities.ViewModels;assembly=HomeUtilities.ViewModels"
              x:Class="HomeUtilities.App.Views.SnackbarHost"
              x:DataType="vm:SnackbarService"
@@ -12,7 +13,7 @@
     <!-- Non-modal bar at the bottom of the window (above the floating add button); the message is announced to screen readers by the code-behind. -->
     <!-- The bar is at least 56 dp high on Android and the action takes the whole right part of it (at least 48 x 48 dp, usually
          much wider), so Undo is easy to hit (owner 2026-11-05). -->
-    <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="16,0,0,0" MinimumHeightRequest="{StaticResource SnackbarMinHeight}"
+    <Border views:PressFeedback.Enabled="True" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="16,0,0,0" MinimumHeightRequest="{StaticResource SnackbarMinHeight}"
             BackgroundColor="{AppThemeBinding Light={StaticResource SnackbarBackgroundLight}, Dark={StaticResource SnackbarBackgroundDark}}">
         <Border.GestureRecognizers>
             <TapGestureRecognizer Command="{Binding DismissCommand}" />

@@ -70,7 +70,7 @@
                             <VerticalStackLayout Spacing="8">
 
                                 <!-- Header: tap to expand / collapse. -->
-                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                                <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
                                     <Grid.GestureRecognizers>
                                         <TapGestureRecognizer Command="{Binding ToggleExpandedCommand}" />
                                     </Grid.GestureRecognizers>
@@ -105,7 +105,7 @@
                                 </Grid>
 
                                 <!-- The bill of the month for this contract, or a button to enter it. -->
-                                <Label Text="{Binding BillText}" FontAttributes="Bold" IsVisible="{Binding HasBill}">
+                                <Label views:PressFeedback.Enabled="True" Text="{Binding BillText}" FontAttributes="Bold" IsVisible="{Binding HasBill}">
                                     <Label.GestureRecognizers>
                                         <TapGestureRecognizer Command="{Binding OpenBillCommand}" />
                                     </Label.GestureRecognizers>
@@ -139,7 +139,7 @@
                                         <BindableLayout.ItemTemplate>
                                             <DataTemplate x:DataType="vm:ChargeLineViewModel">
                                                 <VerticalStackLayout Spacing="2">
-                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                    <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                                         <Grid.GestureRecognizers>
                                                             <TapGestureRecognizer Command="{Binding ToggleDetailCommand}" />
                                                         </Grid.GestureRecognizers>

@@ -174,6 +174,7 @@ public sealed class ReportTableView : ContentView
         if (look.Tap is not null)
         {
             cell.GestureRecognizers.Add(new TapGestureRecognizer { Command = look.Tap });
+            PressFeedback.SetEnabled(cell, true);
         }
 
         return cell;

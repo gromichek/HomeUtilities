@@ -20,7 +20,7 @@
     <CollectionView ItemsSource="{Binding Sections}" views:ListColumns.MinItemWidth="360" Margin="12">
         <CollectionView.ItemTemplate>
             <DataTemplate x:DataType="vm:SettingsSectionRowViewModel">
-                <Border Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}"
+                <Border views:PressFeedback.Enabled="True" Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}"
                         StrokeThickness="1" Padding="12" Margin="0,4" StrokeShape="RoundRectangle 8">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding OpenCommand}" />

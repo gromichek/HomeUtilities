@@ -38,8 +38,8 @@
                         </Grid>
 
                         <Label Text="{Binding Texts.PropertyLabel}" Style="{StaticResource MutedLabel}" />
-                        <Border Padding="12,10" StrokeShape="RoundRectangle 8" IsVisible="{Binding ShowPropertyChooser}"
-                                Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}">
+                        <Border views:PressFeedback.Enabled="True" Padding="12,10" StrokeShape="RoundRectangle 8" IsVisible="{Binding ShowPropertyChooser}"
+                                Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" MinimumHeightRequest="{StaticResource TouchSize}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding ChoosePropertyCommand}" />
                             </Border.GestureRecognizers>
@@ -55,8 +55,8 @@
                                IsVisible="{Binding PropertyError, Converter={StaticResource HasText}}" />
 
                         <Label Text="{Binding Texts.ContractLabel}" Style="{StaticResource MutedLabel}" />
-                        <Border Padding="12,10" StrokeShape="RoundRectangle 8"
-                                Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}">
+                        <Border views:PressFeedback.Enabled="True" Padding="12,10" StrokeShape="RoundRectangle 8"
+                                Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" MinimumHeightRequest="{StaticResource TouchSize}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding ChooseContractCommand}" />
                             </Border.GestureRecognizers>
@@ -68,8 +68,8 @@
                         </Border>
 
                         <Label Text="{Binding Texts.CategoryLabel}" Style="{StaticResource MutedLabel}" />
-                        <Border Padding="12,10" StrokeShape="RoundRectangle 8"
-                                Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}">
+                        <Border views:PressFeedback.Enabled="True" Padding="12,10" StrokeShape="RoundRectangle 8"
+                                Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" MinimumHeightRequest="{StaticResource TouchSize}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding ChooseCategoryCommand}" />
                             </Border.GestureRecognizers>
@@ -86,8 +86,8 @@
                                IsVisible="{Binding CategoryError, Converter={StaticResource HasText}}" />
 
                         <Label Text="{Binding Texts.SupplierLabel}" Style="{StaticResource MutedLabel}" />
-                        <Border Padding="12,10" StrokeShape="RoundRectangle 8"
-                                Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}">
+                        <Border views:PressFeedback.Enabled="True" Padding="12,10" StrokeShape="RoundRectangle 8"
+                                Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" MinimumHeightRequest="{StaticResource TouchSize}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding ChooseSupplierCommand}" />
                             </Border.GestureRecognizers>
@@ -211,7 +211,7 @@
                 <!-- 4. Lines (collapsed by default) -->
                 <Border Style="{StaticResource SectionCard}">
                     <VerticalStackLayout Spacing="8">
-                        <Grid ColumnDefinitions="*,Auto,Auto">
+                        <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto,Auto" MinimumHeightRequest="{StaticResource TouchSize}">
                             <Grid.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding ToggleLinesCommand}" />
                             </Grid.GestureRecognizers>
@@ -235,7 +235,7 @@
                             <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding LineRows}">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="vm:BillLineRowViewModel">
-                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                                        <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" MinimumHeightRequest="48">
                                             <Grid.GestureRecognizers>
                                                 <TapGestureRecognizer Command="{Binding EditCommand}" />
                                             </Grid.GestureRecognizers>
@@ -273,7 +273,7 @@
                         <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding CustomFields}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:CustomFieldRowViewModel">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                    <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto" ColumnSpacing="4" MinimumHeightRequest="48">
                                         <Grid.GestureRecognizers>
                                             <TapGestureRecognizer Command="{Binding EditCommand}" />
                                         </Grid.GestureRecognizers>

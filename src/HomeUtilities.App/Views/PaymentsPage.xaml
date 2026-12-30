@@ -40,7 +40,7 @@
                                                 Command="{Binding Period.PreviousCommand}" IsVisible="{Binding Period.ShowStepper}"
                                                 ToolTipProperties.Text="{Binding Period.PreviousText}"
                                                 SemanticProperties.Description="{Binding Period.PreviousText}" />
-                                        <Label Grid.Column="1" Text="{Binding Period.Label}" FontAttributes="Bold" LineBreakMode="NoWrap" MaxLines="1"
+                                        <Label views:PressFeedback.Enabled="True" Grid.Column="1" Text="{Binding Period.Label}" FontAttributes="Bold" LineBreakMode="NoWrap" MaxLines="1"
                                                VerticalOptions="Center">
                                             <Label.GestureRecognizers>
                                                 <TapGestureRecognizer Command="{Binding FilterPanel.ToggleCommand}" />
@@ -51,7 +51,7 @@
                                                 ToolTipProperties.Text="{Binding Period.NextText}"
                                                 SemanticProperties.Description="{Binding Period.NextText}" />
                                     </Grid>
-                                    <Label Text="{Binding FilterPanel.SummaryDetailText}" LineBreakMode="WordWrap" MaxLines="3"
+                                    <Label views:PressFeedback.Enabled="True" Text="{Binding FilterPanel.SummaryDetailText}" LineBreakMode="WordWrap" MaxLines="3"
                                            IsVisible="{Binding FilterPanel.HasSummaryDetail}">
                                         <Label.GestureRecognizers>
                                             <TapGestureRecognizer Command="{Binding FilterPanel.ToggleCommand}" />
@@ -108,7 +108,7 @@
             </CollectionView.Footer>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="vm:PaymentItemViewModel">
-                    <Border Style="{StaticResource ListCard}" Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" StrokeThickness="1" Margin="0,4" StrokeShape="RoundRectangle 8">
+                    <Border views:PressFeedback.Enabled="True" Style="{StaticResource ListCard}" Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" StrokeThickness="1" Margin="0,4" StrokeShape="RoundRectangle 8">
                         <Border.Triggers>
                             <DataTrigger TargetType="Border" x:DataType="vm:PaymentItemViewModel" Binding="{Binding IsSelected}" Value="True">
                                 <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource PrimaryLight}, Dark={StaticResource PrimaryDark}}" />

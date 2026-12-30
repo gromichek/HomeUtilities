@@ -47,7 +47,7 @@
                 <VerticalStackLayout Spacing="4" IsVisible="{Binding HasLinks}" BindableLayout.ItemsSource="{Binding Links}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:AccountLinkViewModel">
-                            <VerticalStackLayout Spacing="2" Padding="0,4" MinimumHeightRequest="48">
+                            <VerticalStackLayout views:PressFeedback.Enabled="True" Spacing="2" Padding="0,4" MinimumHeightRequest="48">
                                 <VerticalStackLayout.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding OpenCommand}" />
                                 </VerticalStackLayout.GestureRecognizers>
