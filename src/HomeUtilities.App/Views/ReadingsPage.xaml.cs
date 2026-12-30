@@ -1,3 +1,4 @@
+using HomeUtilities.App.Services.Perf;
 using HomeUtilities.ViewModels;
 using HomeUtilities.ViewModels.Common;
 
@@ -12,8 +13,11 @@ public partial class ReadingsPage : PageBase, IQueryAttributable
 {
     public ReadingsPage(ReadingsViewModel viewModel)
     {
+        PerfTrace.Mark("ctor");
         InitializeComponent();
+        PerfTrace.PageBuilt(this);
         BindingContext = viewModel;
+        PerfTrace.Mark("bound");
     }
 
     /// <summary>

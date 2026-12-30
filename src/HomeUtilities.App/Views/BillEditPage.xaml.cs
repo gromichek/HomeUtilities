@@ -1,3 +1,4 @@
+using HomeUtilities.App.Services.Perf;
 using HomeUtilities.Core.Common;
 using HomeUtilities.ViewModels;
 using HomeUtilities.ViewModels.Common;
@@ -12,8 +13,11 @@ public partial class BillEditPage : EditorPageBase
 {
     public BillEditPage(BillEditViewModel viewModel)
     {
+        PerfTrace.Mark("ctor");
         InitializeComponent();
+        PerfTrace.PageBuilt(this);
         BindingContext = viewModel;
+        PerfTrace.Mark("bound");
     }
 
     protected override void PrepareFresh(PaneEditorViewModel editor, IDictionary<string, object> query)

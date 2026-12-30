@@ -1,3 +1,4 @@
+using HomeUtilities.App.Services.Perf;
 using HomeUtilities.ViewModels;
 
 namespace HomeUtilities.App.Services;
@@ -16,6 +17,7 @@ public sealed class ShellNavigationService : INavigationService
         if (SectionRoutes.Contains(route))
         {
             await ShowPressedAsync();
+            PerfTrace.Mark("navigate");
             await Shell.Current.GoToAsync($"//{route}");
             return;
         }
@@ -30,9 +32,11 @@ public sealed class ShellNavigationService : INavigationService
                 await ShowPressedAsync();
             }
 
+            PerfTrace.Mark("navigate");
             await (parameters is null
                 ? Shell.Current.GoToAsync(route)
                 : Shell.Current.GoToAsync(route, new Dictionary<string, object>(parameters)));
+            PerfTrace.Mark("navigated");
         });
     }
 

@@ -1,3 +1,4 @@
+using HomeUtilities.App.Services.Perf;
 using HomeUtilities.ViewModels;
 using HomeUtilities.ViewModels.Common;
 
@@ -11,8 +12,11 @@ public partial class MeterEditPage : EditorPageBase
 {
     public MeterEditPage(MeterEditViewModel viewModel)
     {
+        PerfTrace.Mark("ctor");
         InitializeComponent();
+        PerfTrace.PageBuilt(this);
         BindingContext = viewModel;
+        PerfTrace.Mark("bound");
     }
 
     protected override void PrepareFresh(PaneEditorViewModel editor, IDictionary<string, object> query)

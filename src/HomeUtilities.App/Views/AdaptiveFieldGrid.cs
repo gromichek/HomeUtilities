@@ -1,3 +1,4 @@
+using HomeUtilities.App.Services.Perf;
 using HomeUtilities.ViewModels.Common;
 
 namespace HomeUtilities.App.Views;
@@ -184,6 +185,7 @@ public sealed class AdaptiveFieldGrid : Grid
             return;
         }
 
+        PerfTrace.Arranges++;
         _arranging = true;
         try
         {
