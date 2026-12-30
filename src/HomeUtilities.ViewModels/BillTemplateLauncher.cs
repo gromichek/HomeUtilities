@@ -15,7 +15,8 @@ public sealed class BillTemplateLauncher(Func<BillTemplateEditViewModel> editorF
     {
         var editor = editorFactory();
         preset(editor);
-        await editor.LoadAsync(null);
-        await navigation.GoToAsync(Routes.BillTemplateEdit, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = editor });
+        await navigation.OpenEditorAsync(
+            () => editor.LoadAsync(null),
+            () => navigation.GoToAsync(Routes.BillTemplateEdit, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = editor }));
     }
 }

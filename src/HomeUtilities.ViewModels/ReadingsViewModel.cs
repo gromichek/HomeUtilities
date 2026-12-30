@@ -833,14 +833,17 @@ public sealed partial class ReadingsViewModel : ViewModelBase, IUnsavedChangesGu
         _snackbar.Notify(_localizer["ReadingsMarked"]);
     }
 
-    private async Task OpenHistoryAsync(Guid meterId)
+    private Task OpenHistoryAsync(Guid meterId)
     {
         var history = _historyFactory();
-        await history.LoadAsync(meterId);
-
-        _openedMeterId = meterId;
-        MarkSelectedCard(meterId);
-        await _navigation.GoToAsync(Routes.ReadingHistory, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = history });
+        return _navigation.OpenEditorAsync(
+            async () =>
+            {
+                await history.LoadAsync(meterId);
+                _openedMeterId = meterId;
+                MarkSelectedCard(meterId);
+            },
+            () => _navigation.GoToAsync(Routes.ReadingHistory, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = history }));
     }
 
     private void MarkSelectedCard(Guid? meterId)

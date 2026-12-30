@@ -131,20 +131,25 @@ public abstract partial class MasterDetailViewModel<TEditor> : ViewModelBase, IR
         OnPropertyChanged(nameof(IsEmpty));
     }
 
-    private async Task OpenEditorAsync(Guid? id)
+    private Task OpenEditorAsync(Guid? id)
     {
-        if (SelectedEditor is { } current)
-        {
-            Detach(current, forget: false);
-        }
+        TEditor editor = null!;
+        return _navigation.OpenEditorAsync(
+            async () =>
+            {
+                if (SelectedEditor is { } current)
+                {
+                    Detach(current, forget: false);
+                }
 
-        var editor = _editorFactory();
-        editor.Finished = outcome => EditorFinishedAsync(editor, outcome);
-        await editor.LoadAsync(id);
-        SelectedEditor = editor;
-        RememberSelection(editor);
-        MarkSelectedItem();
-        await _navigation.GoToAsync(_editRoute, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = editor });
+                editor = _editorFactory();
+                editor.Finished = outcome => EditorFinishedAsync(editor, outcome);
+                await editor.LoadAsync(id);
+                SelectedEditor = editor;
+                RememberSelection(editor);
+                MarkSelectedItem();
+            },
+            () => _navigation.GoToAsync(_editRoute, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = editor }));
     }
 
     /// <summary>Only a saved item is remembered; a new, unsaved one is not.</summary>
