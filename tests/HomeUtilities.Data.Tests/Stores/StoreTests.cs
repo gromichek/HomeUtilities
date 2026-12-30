@@ -329,6 +329,58 @@ public class StoreTests
     }
 
     [Fact]
+    public async Task Bills_by_ids_and_the_sums_allocated_by_other_payments()
+    {
+        using var test = new TestDb();
+        var (propertyId, _, categoryId) = await PrepareContractOwnersAsync(test);
+        var bills = new BillStore(test.Factory);
+        var september = NewBill(propertyId, categoryId, new YearMonth(2026, 9), 30m);
+        var october = NewBill(propertyId, categoryId, new YearMonth(2026, 10), 0.30m);
+        var deleted = NewBill(propertyId, categoryId, new YearMonth(2026, 8), 5m);
+        var unpaid = NewBill(propertyId, categoryId, new YearMonth(2026, 7), 9m);
+        foreach (var bill in new[] { september, october, deleted, unpaid })
+        {
+            await bills.SaveAsync(bill);
+        }
+
+        await bills.DeleteAsync(deleted.Id);
+        var store = new PaymentStore(test.Factory);
+        Payment Paid(int day, params (Bill Bill, decimal Amount)[] allocations)
+        {
+            var payment = new Payment { PropertyId = propertyId, PaidOn = new DateOnly(2026, 10, day), Amount = allocations.Sum(a => a.Amount) };
+            payment.Allocations.AddRange(allocations.Select(a => new PaymentAllocation { PaymentId = payment.Id, BillId = a.Bill.Id, Amount = a.Amount }));
+            return payment;
+        }
+
+        var first = Paid(1, (september, 10m), (october, 0.10m));
+        var second = Paid(2, (september, 20m), (october, 0.20m));
+        var own = Paid(3, (september, 7m));
+        var removed = Paid(4, (september, 100m));
+        foreach (var payment in new[] { first, second, own, removed })
+        {
+            await store.SaveAsync(payment);
+        }
+
+        await store.DeleteAsync(removed.Id);
+
+        Assert.Equal([september.Id, october.Id], (await bills.ListByIdsAsync([october.Id, september.Id, deleted.Id])).Select(b => b.Id));
+        Assert.Empty(await bills.ListByIdsAsync([]));
+
+        // 10.00 + 20.00 and 0.10 + 0.20, exactly; the excluded and the deleted payment do not count.
+        var sums = await store.SumAllocationsAsync([september.Id, october.Id, unpaid.Id], own.Id);
+        Assert.Equal(2, sums.Count);
+        Assert.Equal(30m, sums[september.Id]);
+        Assert.Equal(0.30m, sums[october.Id]);
+
+        // A removed allocation of a payment that stays does not count either.
+        var loaded = (await store.GetAsync(second.Id))!;
+        loaded.Allocations.RemoveAll(a => a.BillId == september.Id);
+        await store.SaveAsync(loaded);
+        Assert.Equal(10m, (await store.SumAllocationsAsync([september.Id], own.Id))[september.Id]);
+        Assert.Empty(await store.SumAllocationsAsync([], own.Id));
+    }
+
+    [Fact]
     public async Task Delete_soft_deletes_root_and_children()
     {
         using var test = new TestDb();

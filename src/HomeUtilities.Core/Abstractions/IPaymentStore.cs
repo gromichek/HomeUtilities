@@ -11,6 +11,13 @@ public interface IPaymentStore : IStore<Payment>
     /// </summary>
     Task<IReadOnlyList<Payment>> ListByContractAsync(Guid contractId, CancellationToken ct = default);
 
+    /// <summary>
+    /// What the non-deleted payments, except <paramref name="exceptPaymentId"/>, allocated to each of the bills (non-deleted
+    /// allocations only). Bills without any are missing from the result.
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, decimal>> SumAllocationsAsync(
+        IReadOnlyCollection<Guid> billIds, Guid exceptPaymentId, CancellationToken ct = default);
+
     /// <summary>Payments with a non-deleted allocation to the bill, ordered by paid-on date.</summary>
     Task<IReadOnlyList<Payment>> ListByBillAsync(Guid billId, CancellationToken ct = default);
 

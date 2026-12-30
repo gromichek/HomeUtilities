@@ -887,6 +887,116 @@ public class PaymentEditViewModelTests : IDisposable
         Assert.Empty(_kit.Payments.Deleted);
     }
 
+    // ---- What is read (T-068) -------------------------------------------------------------------------------------
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(40)]
+    public async Task Open_ReadsOnlyTheBillsOfThePayment_HoweverManyOthersThereAre(int unrelated)
+    {
+        var bill = WaterBill(46.02m, 10);
+        var payment = StoredPayment(46.02m, _water.Id, (bill, 46.02m));
+        AddUnrelatedPaidBills(unrelated);
+
+        await OpenAsync(payment.Id);
+
+        Assert.Equal(1, _kit.Bills.RowsRead);
+        Assert.Equal(0, _kit.Bills.FullReads);
+        Assert.Equal(0, _kit.Payments.FullReads);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(40)]
+    public async Task Picking_ReadsTheBillsOfTheContractOnly(int unrelated)
+    {
+        WaterBill(46.02m, 10);
+        AddUnrelatedPaidBills(unrelated);
+        var vm = await NewEditorAsync(contractId: _water.Id);
+        vm.AmountText = "46.02";
+
+        await vm.AutoAllocateCommand.ExecuteAsync(null);
+
+        Assert.Single(vm.AllocationRows);
+        Assert.Equal(1, _kit.Bills.RowsRead);
+        Assert.Equal(0, _kit.Bills.FullReads);
+    }
+
+    [Fact]
+    public async Task Open_APaymentOverTwoContracts_ShowsBothBillsAndSaves()
+    {
+        var water = WaterBill(40m, 10);
+        var waste = AddBillOf(AddContract("Waste"), 10, 18.32m);
+        var payment = StoredPayment(58.32m, null, (water, 40m), (waste, 18.32m));
+
+        var vm = await OpenAsync(payment.Id);
+        vm.Notes = "checked";
+        await vm.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal(
+            [$"PaymentAllocationRow Water|10.2026|{Money("40.00")}|{Money("40.00")} [en]", $"PaymentAllocationRow Waste|10.2026|{Money("18.32")}|{Money("18.32")} [en]"],
+            vm.AllocationRows.Select(r => r.Text));
+        Assert.Empty(vm.Errors);
+    }
+
+    [Fact]
+    public async Task Open_AfterAnAllocatedBillWasDeleted_ShowsItAsMissing()
+    {
+        var bill = WaterBill(46.02m, 10);
+        var payment = StoredPayment(46.02m, _water.Id, (bill, 46.02m));
+        await _kit.Bills.DeleteAsync(bill.Id);
+
+        var vm = await OpenAsync(payment.Id);
+
+        Assert.Equal($"PaymentAllocationBillMissing {Money("46.02")} [en]", Assert.Single(vm.AllocationRows).Text);
+    }
+
+    [Fact]
+    public async Task NewPayment_ForSeveralPresetBills_AllocatesWhatIsOpenOnEach()
+    {
+        var september = WaterBill(30m, 9);
+        var october = WaterBill(46.02m, 10);
+        StoredPayment(20m, _water.Id, (october, 20m));
+        var vm = _kit.CreatePaymentEditor();
+        vm.PresetBillIds = [september.Id, october.Id];
+
+        await vm.LoadAsync(null);
+
+        // 30.00 + (46.02 - 20.00) = 56.02
+        Assert.Equal("56.02", vm.AmountText);
+        Assert.Equal([september.Id, october.Id], vm.AllocationRows.Select(r => r.BillId));
+    }
+
+    [Fact]
+    public async Task ChangingTheProperty_OffersTheBillsOfTheNewOne()
+    {
+        WaterBill(46.02m, 9);
+        var cottage = new Property { Name = "Cottage", Kind = PropertyKind.House };
+        _kit.Kit.Properties.Stored.Add(cottage);
+        var roof = Bill.CreateOneOff(cottage.Id, _kit.Kit.CategoryIdFor(ServiceKind.Maintenance), "Roof", new YearMonth(2026, 9), _kit.Kit.Clock);
+        roof.Gross = 100m;
+        _kit.Bills.All.Add(roof);
+        var vm = await NewEditorAsync(contractId: _water.Id);
+        _kit.Kit.Dialogs.ChooseScript = options => options.FirstOrDefault(o => o == "Cottage");
+        await vm.ChoosePropertyCommand.ExecuteAsync(null);
+        vm.AmountText = "100";
+        var offered = Offered("zzz");
+
+        await vm.AddAllocationCommand.ExecuteAsync(null);
+
+        Assert.Equal([$"PaymentBillOption Roof 09.2026|{Money("100.00")} [en]"], offered);
+    }
+
+    private void AddUnrelatedPaidBills(int count)
+    {
+        var other = AddContract("Unrelated");
+        for (var i = 0; i < count; i++)
+        {
+            var bill = _kit.AddBill(other, new YearMonth(2020, 1).AddMonths(i), 10m, due: new DateOnly(2026, 1, 20));
+            StoredPayment(10m, other.Id, (bill, 10m));
+        }
+    }
+
     private async Task PickAsync(PaymentEditViewModel vm, string labelPrefix)
     {
         _kit.Kit.Dialogs.ChooseScript = options => options.FirstOrDefault(o => o.StartsWith(labelPrefix, StringComparison.Ordinal));

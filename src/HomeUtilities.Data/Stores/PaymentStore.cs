@@ -21,6 +21,24 @@ public sealed class PaymentStore(IDbContextFactory<HomeUtilitiesDbContext> facto
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<Guid, decimal>> SumAllocationsAsync(
+        IReadOnlyCollection<Guid> billIds, Guid exceptPaymentId, CancellationToken ct = default)
+    {
+        if (billIds.Count == 0)
+        {
+            return new Dictionary<Guid, decimal>();
+        }
+
+        // The amounts are summed here: SQLite has no decimal type. The query filters leave out deleted rows.
+        await using var db = await Factory.CreateDbContextAsync(ct);
+        var rows = await db.PaymentAllocations.AsNoTracking()
+            .Where(a => billIds.Contains(a.BillId) && a.PaymentId != exceptPaymentId && db.Payments.Any(p => p.Id == a.PaymentId))
+            .Select(a => new { a.BillId, a.Amount })
+            .ToListAsync(ct);
+        return rows.GroupBy(r => r.BillId).ToDictionary(g => g.Key, g => g.Sum(r => r.Amount));
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Payment>> ListByBillAsync(Guid billId, CancellationToken ct = default)
     {
         await using var db = await Factory.CreateDbContextAsync(ct);
