@@ -158,11 +158,11 @@
                     <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding LinkedContracts}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="vm:MeterContractSwitchViewModel">
-                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                                <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" MinimumHeightRequest="48">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding EditLinkCommand}" />
+                                    </Grid.GestureRecognizers>
                                     <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
-                                        <VerticalStackLayout.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding EditLinkCommand}" />
-                                        </VerticalStackLayout.GestureRecognizers>
                                         <Label Text="{Binding Title}" FontAttributes="Bold" />
                                         <Label Text="{Binding Subtitle}" Style="{StaticResource MutedLabel}" IsVisible="{Binding HasSubtitle}" />
                                         <Label Text="{Binding LinkText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding ShowLinkDates}" />
@@ -218,7 +218,7 @@
                     <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding HistoryRows}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="vm:MeterHistoryRowViewModel">
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="48">
                                     <Grid.GestureRecognizers>
                                         <TapGestureRecognizer Command="{Binding SelectCommand}" />
                                     </Grid.GestureRecognizers>

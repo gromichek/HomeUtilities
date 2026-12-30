@@ -495,8 +495,9 @@ public sealed partial class MeterEditViewModel : PaneEditorViewModel
     {
         var editor = _editorFactory();
         editor.Finished = Finished;
-        await editor.LoadAsync(_propertyId, id);
-        await _navigation.GoToAsync(Routes.MeterEdit, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = editor });
+        await _navigation.OpenEditorAsync(
+            () => editor.LoadAsync(_propertyId, id),
+            () => _navigation.GoToAsync(Routes.MeterEdit, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = editor }));
     });
 
     [RelayCommand]

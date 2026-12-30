@@ -15,15 +15,28 @@ public sealed class ShellNavigationService : INavigationService
     {
         if (SectionRoutes.Contains(route))
         {
+            await ShowPressedAsync();
             await Shell.Current.GoToAsync($"//{route}");
             return;
         }
 
         // A quick double tap must not push the same page twice.
-        await _pushGate.TryRunAsync(() => parameters is null
-            ? Shell.Current.GoToAsync(route)
-            : Shell.Current.GoToAsync(route, new Dictionary<string, object>(parameters)));
+        await _pushGate.TryRunAsync(async () =>
+        {
+            // The pressed row is drawn before the new page is built. An editor that was read first had its frame before
+            // the read (EditorOpening).
+            if (parameters?.ContainsKey(HomeUtilities.ViewModels.Common.EditorNavigation.EditorParameter) != true)
+            {
+                await ShowPressedAsync();
+            }
+
+            await (parameters is null
+                ? Shell.Current.GoToAsync(route)
+                : Shell.Current.GoToAsync(route, new Dictionary<string, object>(parameters)));
+        });
     }
+
+    public Task ShowPressedAsync() => Views.PressFeedback.NextFrameAsync();
 
     public Task GoBackAsync() => Shell.Current.GoToAsync("..");
 

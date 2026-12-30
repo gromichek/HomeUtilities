@@ -56,8 +56,16 @@ public sealed class DialogService(ILocalizer localizer, ILayoutModeService layou
             : result == dontSave ? UnsavedChangesChoice.DontSave : UnsavedChangesChoice.Cancel;
     }
 
+    private readonly NavigationGate _openingGate = new();
+
     public async Task<bool> ShowEditorAsync(EditorDialogViewModel editor)
     {
+        // The pressed row is drawn before the dialog is built; a second tap during that frame opens nothing.
+        if (!await _openingGate.TryRunAsync(PressFeedback.NextFrameAsync))
+        {
+            return false;
+        }
+
         var view = CreateView(editor);
         if (layoutMode.Current == LayoutMode.Compact)
         {

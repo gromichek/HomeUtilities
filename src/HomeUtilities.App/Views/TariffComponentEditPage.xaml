@@ -41,8 +41,8 @@
                             SelectedIndex="{Binding SelectedServiceIndex, Mode=TwoWay}" />
 
                     <Label Text="{Binding CategoryLabel}" Style="{StaticResource MutedLabel}" />
-                    <Border Padding="12,10" StrokeShape="RoundRectangle 8"
-                            Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}">
+                    <Border views:PressFeedback.Enabled="True" Padding="12,10" StrokeShape="RoundRectangle 8"
+                            Stroke="{AppThemeBinding Light={StaticResource OutlineLight}, Dark={StaticResource OutlineDark}}" MinimumHeightRequest="{StaticResource TouchSize}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding ChooseCategoryCommand}" />
                         </Border.GestureRecognizers>
@@ -156,7 +156,7 @@
                     <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Rates}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="vm:TariffRateRowViewModel">
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto" ColumnSpacing="4" MinimumHeightRequest="48">
                                     <Grid.GestureRecognizers>
                                         <TapGestureRecognizer Command="{Binding EditCommand}" />
                                     </Grid.GestureRecognizers>

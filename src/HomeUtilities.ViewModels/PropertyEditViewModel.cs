@@ -286,8 +286,9 @@ public sealed partial class PropertyEditViewModel : PaneEditorViewModel
     {
         var editor = _contractEditorFactory();
         editor.Finished = _ => ReloadContractsAsync();
-        await editor.LoadAsync(_property.Id, id);
-        await _navigation.GoToAsync(Routes.ContractEdit, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = editor });
+        await _navigation.OpenEditorAsync(
+            () => editor.LoadAsync(_property.Id, id),
+            () => _navigation.GoToAsync(Routes.ContractEdit, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = editor }));
     }
 
     [RelayCommand(CanExecute = nameof(CanOpenContract))]
@@ -300,8 +301,9 @@ public sealed partial class PropertyEditViewModel : PaneEditorViewModel
     {
         var editor = _meterEditorFactory();
         editor.Finished = _ => ReloadMetersAsync();
-        await editor.LoadAsync(_property.Id, id);
-        await _navigation.GoToAsync(Routes.MeterEdit, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = editor });
+        await _navigation.OpenEditorAsync(
+            () => editor.LoadAsync(_property.Id, id),
+            () => _navigation.GoToAsync(Routes.MeterEdit, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = editor }));
     }
 
     partial void OnShowRemovedMetersChanged(bool value) => RebuildMeters();

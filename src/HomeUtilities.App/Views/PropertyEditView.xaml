@@ -78,7 +78,7 @@
                                                              BindableLayout.ItemsSource="{Binding Rows}">
                                             <BindableLayout.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:ParameterRowViewModel">
-                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                    <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto" ColumnSpacing="8" MinimumHeightRequest="48">
                                                         <Grid.GestureRecognizers>
                                                             <TapGestureRecognizer Command="{Binding EditCommand}" />
                                                         </Grid.GestureRecognizers>
@@ -121,7 +121,7 @@
                         <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding ContractRows}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ContractRowViewModel">
-                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                    <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" MinimumHeightRequest="48">
                                         <Grid.GestureRecognizers>
                                             <TapGestureRecognizer Command="{Binding SelectCommand}" />
                                         </Grid.GestureRecognizers>
@@ -134,6 +134,8 @@
                                             <Label Text="{Binding EndedText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding IsEnded}" />
                                             <Label Text="{Binding ArchivedText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding IsArchived}" />
                                         </VerticalStackLayout>
+                                        <Label Grid.Column="2" Text="{StaticResource IconChevron}" FontFamily="{DynamicResource IconFontFamily}"
+                                               VerticalOptions="Center" Style="{StaticResource MutedLabel}" />
                                     </Grid>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
@@ -168,25 +170,29 @@
                                         <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Rows}">
                                             <BindableLayout.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:MeterRowViewModel">
-                                                    <VerticalStackLayout Spacing="2">
-                                                        <VerticalStackLayout.GestureRecognizers>
+                                                    <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="48">
+                                                        <Grid.GestureRecognizers>
                                                             <TapGestureRecognizer Command="{Binding SelectCommand}" />
-                                                        </VerticalStackLayout.GestureRecognizers>
-                                                        <VerticalStackLayout.Triggers>
-                                                            <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IsRemoved}" Value="True">
-                                                                <Setter Property="Opacity" Value="0.6" />
-                                                            </DataTrigger>
-                                                        </VerticalStackLayout.Triggers>
-                                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                                                            <views:MeterResourceDot Resource="{Binding Resource}" VerticalOptions="Center" />
-                                                            <Label Grid.Column="1" Text="{Binding Title}" FontAttributes="Bold" />
-                                                        </Grid>
-                                                        <Label Text="{Binding SerialText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding HasSerial}" />
-                                                        <Label Text="{Binding RegistersText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding HasRegisters}" />
-                                                        <Label Text="{Binding RemovedText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding IsRemoved}" />
-                                                        <Label Text="{Binding BadgeText}" Style="{StaticResource BadgeOverdueLabel}" IsVisible="{Binding IsOverdue}" />
-                                                        <Label Text="{Binding BadgeText}" Style="{StaticResource BadgeDueSoonLabel}" IsVisible="{Binding IsDueSoon}" />
-                                                    </VerticalStackLayout>
+                                                        </Grid.GestureRecognizers>
+                                                        <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                                            <VerticalStackLayout.Triggers>
+                                                                <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding IsRemoved}" Value="True">
+                                                                    <Setter Property="Opacity" Value="0.6" />
+                                                                </DataTrigger>
+                                                            </VerticalStackLayout.Triggers>
+                                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                                <views:MeterResourceDot Resource="{Binding Resource}" VerticalOptions="Center" />
+                                                                <Label Grid.Column="1" Text="{Binding Title}" FontAttributes="Bold" />
+                                                            </Grid>
+                                                            <Label Text="{Binding SerialText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding HasSerial}" />
+                                                            <Label Text="{Binding RegistersText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding HasRegisters}" />
+                                                            <Label Text="{Binding RemovedText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding IsRemoved}" />
+                                                            <Label Text="{Binding BadgeText}" Style="{StaticResource BadgeOverdueLabel}" IsVisible="{Binding IsOverdue}" />
+                                                            <Label Text="{Binding BadgeText}" Style="{StaticResource BadgeDueSoonLabel}" IsVisible="{Binding IsDueSoon}" />
+                                                        </VerticalStackLayout>
+                                                        <Label Grid.Column="1" Text="{StaticResource IconChevron}" FontFamily="{DynamicResource IconFontFamily}"
+                                                               VerticalOptions="Center" Style="{StaticResource MutedLabel}" />
+                                                    </Grid>
                                                 </DataTemplate>
                                             </BindableLayout.ItemTemplate>
                                         </VerticalStackLayout>

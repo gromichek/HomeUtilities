@@ -117,7 +117,7 @@
                                                     <VerticalStackLayout Spacing="8">
                                                         <!-- Tap the title or the history icon to see the history of the meter. -->
                                                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-                                                            <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                                            <VerticalStackLayout views:PressFeedback.Enabled="True" Grid.Column="0" Spacing="2" VerticalOptions="Center">
                                                                 <VerticalStackLayout.GestureRecognizers>
                                                                     <TapGestureRecognizer Command="{Binding OpenHistoryCommand}" />
                                                                 </VerticalStackLayout.GestureRecognizers>

@@ -21,7 +21,7 @@
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding Lines}" Spacing="0">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="vm:OverviewLineViewModel">
-                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" MinimumHeightRequest="36">
+                                        <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto" ColumnSpacing="8" MinimumHeightRequest="48">
                                             <Grid.GestureRecognizers>
                                                 <TapGestureRecognizer Command="{Binding OpenCommand}" />
                                             </Grid.GestureRecognizers>

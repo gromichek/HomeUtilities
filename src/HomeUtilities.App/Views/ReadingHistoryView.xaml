@@ -29,7 +29,7 @@
                                 <VerticalStackLayout Spacing="4" BindableLayout.ItemsSource="{Binding VisibleRows}">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ReadingHistoryRowViewModel">
-                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Padding="0,4">
+                                            <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Padding="0,4" MinimumHeightRequest="48">
                                                 <Grid.GestureRecognizers>
                                                     <TapGestureRecognizer Command="{Binding EditCommand}" />
                                                 </Grid.GestureRecognizers>

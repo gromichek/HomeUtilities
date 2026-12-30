@@ -53,7 +53,7 @@
                         <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Versions}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="vm:VatVersionRowViewModel">
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                    <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto" ColumnSpacing="4" MinimumHeightRequest="48">
                                         <Grid.GestureRecognizers>
                                             <TapGestureRecognizer Command="{Binding EditCommand}" />
                                         </Grid.GestureRecognizers>

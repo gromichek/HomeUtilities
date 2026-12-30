@@ -8,7 +8,7 @@
          a tap opens the choice dialog. The value wraps to two lines. -->
     <VerticalStackLayout x:Name="Field" Spacing="2" x:DataType="views:ChoiceField">
         <Label Text="{Binding Caption}" Style="{StaticResource MutedLabel}" IsVisible="{Binding HasCaption}" />
-        <Border Stroke="{AppThemeBinding Light={StaticResource FieldOutlineLight}, Dark={StaticResource FieldOutlineDark}}"
+        <Border views:PressFeedback.Enabled="True" Stroke="{AppThemeBinding Light={StaticResource FieldOutlineLight}, Dark={StaticResource FieldOutlineDark}}"
                 StrokeThickness="1" Padding="12,0" StrokeShape="RoundRectangle 8"
                 MinimumHeightRequest="{StaticResource TouchSize}"
                 SemanticProperties.Description="{Binding AccessibleName}">

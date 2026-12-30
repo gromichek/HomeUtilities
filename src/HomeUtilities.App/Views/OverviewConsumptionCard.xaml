@@ -15,7 +15,7 @@
             <VerticalStackLayout BindableLayout.ItemsSource="{Binding ConsumptionRows}" Spacing="0">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="vm:ConsumptionRowViewModel">
-                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" MinimumHeightRequest="56"
+                        <Grid views:PressFeedback.Enabled="True" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" MinimumHeightRequest="56"
                               SemanticProperties.Description="{Binding Description}">
                             <Grid.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding OpenCommand}" />

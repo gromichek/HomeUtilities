@@ -902,8 +902,9 @@ public sealed partial class ContractEditViewModel : PaneEditorViewModel
             SelectedSupplier = FindSupplierOption(editor.EntityId);
             RebuildLinks();
         };
-        await editor.LoadAsync(null);
-        await _navigation.GoToAsync(Routes.SupplierEdit, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = editor });
+        await _navigation.OpenEditorAsync(
+            () => editor.LoadAsync(null),
+            () => _navigation.GoToAsync(Routes.SupplierEdit, new Dictionary<string, object> { [EditorNavigation.EditorParameter] = editor }));
     });
 
     /// <summary>Groups the typed IBAN by four characters; bound to the field losing focus.</summary>
