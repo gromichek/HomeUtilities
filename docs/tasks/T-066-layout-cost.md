@@ -23,6 +23,11 @@ row in PROGRESS and `docs/PERF_AUDIT_2026-11-09.md` first. What must never be se
 
 **First priority: opening a contract from the property page** (owner 2026-12-30: the delay he feels most). When time or numbers force a choice, choose for this step.
 
+## Before you start (from T-067, 2026-12-30)
+- **Confirm the crash fix #378 on `HomeUtilitiesTest`:** open a contract, go back, switch the system to dark and back, also after several editors. If the app still dies, fix it in a small PR of its own first (stack trace in the PR).
+- **Contracts became slower with T-067:** equalized contract warm 499 / 530 ms before (`b68681e`), 696 / 599 ms after. Part 1 explains it first: `PressFeedback.Attach` (on Windows eight event subscriptions per row and a background brush), the extra row grid, the
+  chevron label. Ideas: attach the drawing parts only at the first hover or press. The effect itself and the chevrons stay. The result must be at least as fast as before T-067.
+
 ## Scope — do
 ### Part 1: measure (no change of the app's behaviour)
 1. For the contract with most bills, the bill with lines and the meter editor, cold and warm, split the time into: reading data · creating the page (constructor / `InitializeComponent`) · setting the `BindingContext` · native controls and first layout ·

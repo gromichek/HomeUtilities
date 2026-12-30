@@ -208,8 +208,12 @@ Icon-only buttons always have a tooltip (`ToolTipProperties.Text`) and an access
   Overview → the app goes to the background. Implemented in `MainActivity` + `PageBase.OnBackButtonPressed`.
 - **Menu (flyout) items always open the section's root page**; leaving any page with unsaved changes goes through the
   central navigation guard (T-017a) with the standard "Save changes?" dialog. The menu is never disabled.
-- **[NEW]** A row or card that opens another page shows `IconChevron` at its end; the whole row is the tap target.
-  Rows without a chevron are not tappable (or open a dialog).
+- **[NEW]** A row **inside an editor or card** that opens another page shows `IconChevron` at its end; the whole row is the tap target.
+  The cards of the section lists (Properties, Bills, Payments …) are always tappable and have no chevron (2026-12-30).
+- **Tappable rows: press effect (T-067).** Every row, card or text that is tapped as a whole has `views:PressFeedback.Enabled="True"` next to
+  its `TapGestureRecognizer`: ripple on Android, hover and pressed state on Windows. The gesture sits on the whole row, not on its text column.
+  Android gets one frame to draw it before an editor or page is built (`EditorOpening`); Windows must not wait there (focus moves, Back scrolls away).
+  Other rows without a chevron are not tappable (or open a dialog).
 
 ## 5. Standard texts (EN / RU) [CHANGED]
 Use these wordings everywhere (resx keys in brackets).
