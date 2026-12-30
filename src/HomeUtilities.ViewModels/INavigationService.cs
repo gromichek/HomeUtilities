@@ -13,4 +13,7 @@ public interface INavigationService
 
     /// <summary>True if the page currently on top of the navigation stack is bound to <paramref name="viewModel"/>.</summary>
     bool IsShowing(object viewModel);
+
+    /// <summary>What is on screen now, to tell whether the user has gone elsewhere; null when unknown.</summary>
+    object? CurrentScreen => null;
 }

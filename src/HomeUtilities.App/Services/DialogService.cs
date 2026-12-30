@@ -19,8 +19,9 @@ public sealed class DialogService(ILocalizer localizer, ILayoutModeService layou
     /// <summary>Height of the multi-step wizard popup; its Grid needs a definite height so the step content scrolls.</summary>
     private const double WizardPopupHeight = 560;
 
+    // Also reached from a read on the thread pool (EditorOpening): the dialog is shown on the UI thread.
     public Task AlertAsync(string title, string message) =>
-        Page.DisplayAlertAsync(title, message, localizer["Dialog_Ok"]);
+        MainThread.InvokeOnMainThreadAsync(() => Page.DisplayAlertAsync(title, message, localizer["Dialog_Ok"]));
 
     public Task<bool> ConfirmAsync(string title, string message, string accept, string cancel) =>
         Page.DisplayAlertAsync(title, message, accept, cancel);

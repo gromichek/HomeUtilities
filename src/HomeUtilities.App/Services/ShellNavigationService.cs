@@ -44,5 +44,7 @@ public sealed class ShellNavigationService : INavigationService
 
     public Task GoBackAsync() => Shell.Current.GoToAsync("..");
 
+    public object? CurrentScreen => Shell.Current?.CurrentPage;
+
     public bool IsShowing(object viewModel) => ReferenceEquals(Shell.Current?.CurrentPage?.BindingContext, viewModel);
 }

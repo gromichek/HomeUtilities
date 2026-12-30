@@ -31,6 +31,7 @@ public partial class App : Application
         ViewModelBase.DataChanges = dataChanges;
         ViewModelBase.GateClock = clock;
         PerformanceLog.AppStarted = ProcessStart();
+        EditorOpening.ReadOffThread = true;
         InitializeComponent();
         _services = services;
         _layoutModeService = layoutModeService;
