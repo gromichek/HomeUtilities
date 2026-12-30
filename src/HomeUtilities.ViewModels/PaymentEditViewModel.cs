@@ -41,8 +41,10 @@ public sealed partial class PaymentEditViewModel : PaneEditorViewModel
     private IReadOnlyList<Property> _properties = [];
     private IReadOnlyList<Contract> _contracts = [];
     private Dictionary<Guid, Contract> _contractsById = [];
-    private Dictionary<Guid, Bill> _billsById = [];
-    private Dictionary<Guid, decimal> _paidByOthers = [];
+    // Only the bills the editor has needed so far (those of the payment or its presets, then the candidates of "+" and
+    // "Allocate automatically"), with what other payments allocated to them. Never every bill of the database (T-068).
+    private readonly Dictionary<Guid, Bill> _billsById = [];
+    private readonly Dictionary<Guid, decimal> _paidByOthers = [];
     private Currency _currency = Currency.EUR;
 
     [ObservableProperty]
@@ -197,8 +199,12 @@ public sealed partial class PaymentEditViewModel : PaneEditorViewModel
 
             _contracts = await _contractStore.ListAsync();
             _contractsById = _contracts.ToDictionary(c => c.Id);
-            // Drafts are not bills yet: a payment cannot be allocated to one.
-            _billsById = (await _bills.ListAsync()).Where(b => !b.IsDraft).ToDictionary(b => b.Id);
+            _billsById.Clear();
+            _paidByOthers.Clear();
+            var ownBillIds = existing is null
+                ? PresetBillId is { } preset ? [.. PresetBillIds, preset] : PresetBillIds
+                : [.. existing.Allocations.Where(a => !a.IsDeleted).Select(a => a.BillId)];
+            await RememberAsync(await _bills.ListByIdsAsync(ownBillIds));
             _properties = await _propertyStore.ListAsync(false);
             if (existing is not null)
             {
@@ -210,13 +216,6 @@ public sealed partial class PaymentEditViewModel : PaneEditorViewModel
                     }
                 }
             }
-
-            _paidByOthers = (await _payments.ListAsync())
-                .Where(p => p.Id != _payment.Id)
-                .SelectMany(p => p.Allocations)
-                .Where(a => !a.IsDeleted)
-                .GroupBy(a => a.BillId)
-                .ToDictionary(g => g.Key, g => g.Sum(a => a.Amount));
 
             _allocations.Clear();
             Methods = EnumText.Options<PaymentMethod>(_localizer);
@@ -447,6 +446,28 @@ public sealed partial class PaymentEditViewModel : PaneEditorViewModel
 
     // ---- Bills ----------------------------------------------------------------------------------------------------
 
+    /// <summary>Keeps the bills, with what other payments allocated to them. Drafts are not bills yet and are dropped.</summary>
+    private async Task RememberAsync(IReadOnlyList<Bill> bills)
+    {
+        var confirmed = bills.Where(b => !b.IsDraft).ToList();
+        var paid = await _payments.SumAllocationsAsync([.. confirmed.Select(b => b.Id)], _payment.Id);
+        foreach (var bill in confirmed)
+        {
+            _billsById[bill.Id] = bill;
+            _paidByOthers[bill.Id] = paid.GetValueOrDefault(bill.Id);
+        }
+    }
+
+    /// <summary>Reads the confirmed bills of the chosen contract, or else of the chosen property, oldest period first.</summary>
+    private async Task<IReadOnlyList<Bill>> ReadBillsOfTargetAsync()
+    {
+        var bills = SelectedContract is { } contract
+            ? await _bills.ListByContractAsync(contract.Id)
+            : SelectedProperty is { } property ? await _bills.ListByPropertyAsync(property.Id, null, null) : [];
+        await RememberAsync(bills);
+        return bills;
+    }
+
     /// <summary>What is open on the bill without this payment (the most this payment may allocate to it).</summary>
     private decimal OpenOf(Bill bill) => bill.Gross - _paidByOthers.GetValueOrDefault(bill.Id);
 
@@ -596,9 +617,10 @@ public sealed partial class PaymentEditViewModel : PaneEditorViewModel
             return;
         }
 
+        var bills = await ReadBillsOfTargetAsync();
         var amount = TypedAmount();
         var sign = PaymentText.SignOf(amount);
-        var candidates = OpenBills(sign);
+        var candidates = OpenBills(bills, sign);
         if (candidates.Count == 0)
         {
             await Dialogs.AlertAsync(_localizer["Dialog_Error_Title"], _localizer["PaymentNoOpenBills"]);
@@ -622,12 +644,11 @@ public sealed partial class PaymentEditViewModel : PaneEditorViewModel
         AllocationsChanged();
     });
 
-    /// <summary>The open bills the payment may settle: of its contract (or property), its currency and sign, not yet listed.</summary>
-    private List<Bill> OpenBills(int sign) =>
+    /// <summary>Which of the contract's (or property's) bills the payment may settle: its currency and sign, not yet listed.</summary>
+    private List<Bill> OpenBills(IReadOnlyList<Bill> bills, int sign) =>
     [
-        .. _billsById.Values
+        .. bills
             .Where(b => b.Currency == _currency
-                && (SelectedContract is { } contract ? b.ContractId == contract.Id : b.PropertyId == SelectedProperty?.Id)
                 && _allocations.All(a => a.BillId != b.Id)
                 && OpenOf(b) != 0
                 && Math.Sign(OpenOf(b)) == sign)
@@ -670,6 +691,7 @@ public sealed partial class PaymentEditViewModel : PaneEditorViewModel
             return;
         }
 
+        var bills = await ReadBillsOfTargetAsync();
         var draft = new Payment
         {
             Id = _payment.Id,
@@ -679,7 +701,7 @@ public sealed partial class PaymentEditViewModel : PaneEditorViewModel
             PropertyId = SelectedContract is null ? SelectedProperty?.Id : null,
             Allocations = [.. _allocations],
         };
-        var added = PaymentAllocator.AutoAllocate(draft, _billsById.Values, id => OpenOf(_billsById[id]));
+        var added = PaymentAllocator.AutoAllocate(draft, bills, id => OpenOf(_billsById[id]));
         if (added.Count == 0)
         {
             _snackbar.Notify(_localizer["PaymentNothingToAllocate"]);

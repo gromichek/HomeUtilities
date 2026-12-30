@@ -10,6 +10,10 @@ namespace HomeUtilities.Data.Stores;
 public sealed class BillStore(IDbContextFactory<HomeUtilitiesDbContext> factory) : StoreBase<Bill>(factory), IBillStore
 {
     /// <inheritdoc />
+    public Task<IReadOnlyList<Bill>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>
+        ids.Count == 0 ? Task.FromResult<IReadOnlyList<Bill>>([]) : ListAsync(q => q.Where(b => ids.Contains(b.Id)), ct);
+
+    /// <inheritdoc />
     public Task<IReadOnlyList<Bill>> ListByContractAsync(Guid contractId, CancellationToken ct = default) =>
         ListAsync(q => q.Where(b => b.ContractId == contractId && !b.IsDraft), ct);
 

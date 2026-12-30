@@ -24,7 +24,10 @@ public static class ChargeCalculator
     }
 
     /// <summary>Calculates the expected charge of the contract for the period of <paramref name="input"/>.</summary>
-    public static CalculatedCharge Calculate(ChargeInput input)
+    public static CalculatedCharge Calculate(ChargeInput input) => Calculate(input, null);
+
+    /// <summary>Like <see cref="Calculate(ChargeInput)"/>, for many periods over the same meters (see <see cref="ConsumptionCache"/>).</summary>
+    public static CalculatedCharge Calculate(ChargeInput input, ConsumptionCache? cache)
     {
         ArgumentNullException.ThrowIfNull(input);
 
@@ -45,7 +48,7 @@ public static class ChargeCalculator
             .ThenBy(c => c.Name, StringComparer.Ordinal);
         foreach (var component in components)
         {
-            lines.AddRange(CalculateComponent(input, component, warnings));
+            lines.AddRange(CalculateComponent(input, component, warnings, cache));
         }
 
         return Totals(input, lines, warnings);
@@ -96,7 +99,7 @@ public static class ChargeCalculator
         return groups;
     }
 
-    private static List<ChargeLine> CalculateComponent(ChargeInput input, TariffComponent component, List<ChargeWarning> warnings)
+    private static List<ChargeLine> CalculateComponent(ChargeInput input, TariffComponent component, List<ChargeWarning> warnings, ConsumptionCache? cache)
     {
         var period = input.Period;
         if (component.Basis == ChargeBasis.FromBill)
@@ -106,7 +109,7 @@ public static class ChargeCalculator
         }
 
         var isMetered = component.Basis is ChargeBasis.PerUnit or ChargeBasis.NetExport;
-        var metered = isMetered ? Meter(input, component, warnings) : null;
+        var metered = isMetered ? Meter(input, component, warnings, cache) : null;
         var rateDate = period.FirstDay;
         var consumption = metered?.Results ?? [];
 
@@ -148,7 +151,7 @@ public static class ChargeCalculator
                 complete = metered.IsComplete;
                 if (rate.Tiers.Count > 0)
                 {
-                    return TieredLines(input, component, rate, metered, vatPercent, warnings);
+                    return TieredLines(input, component, rate, metered, vatPercent, warnings, cache);
                 }
 
                 break;
@@ -280,14 +283,14 @@ public static class ChargeCalculator
         return (name, string.IsNullOrWhiteSpace(name) ? null : input.Property.GetParameter(name, date));
     }
 
-    private static Metered Meter(ChargeInput input, TariffComponent component, List<ChargeWarning> warnings)
+    private static Metered Meter(ChargeInput input, TariffComponent component, List<ChargeWarning> warnings, ConsumptionCache? cache)
     {
         var period = input.Period;
         var window = input.Contract is { ReadingDayFrom: { } from, ReadingDayTo: { } to } ? (from, to) : ((int, int)?)null;
         var sources = new List<Source>();
-        foreach (var (chain, kind) in ChainsAndKinds(input, component))
+        foreach (var (chain, kind) in ChainsAndKinds(input, component, cache))
         {
-            sources.Add(new Source(chain, kind, ConsumptionCalculator.CalculateForPeriod(chain, kind, period, window)));
+            sources.Add(new Source(chain, kind, ConsumptionCalculator.CalculateForPeriod(chain, kind, period, window, cache)));
         }
 
         var complete = sources.All(s => s.Result.IsComplete);
@@ -305,7 +308,7 @@ public static class ChargeCalculator
         return new Metered(sources, quantity, complete);
     }
 
-    private static IEnumerable<(MeterChain Chain, RegisterKind Kind)> ChainsAndKinds(ChargeInput input, TariffComponent component)
+    private static IEnumerable<(MeterChain Chain, RegisterKind Kind)> ChainsAndKinds(ChargeInput input, TariffComponent component, ConsumptionCache? cache)
     {
         var linked = input.ContractMeters
             .Where(cm => cm.IsActiveOn(input.Period.LastDay))
@@ -315,7 +318,7 @@ public static class ChargeCalculator
         var seen = new HashSet<Guid>();
         foreach (var meterId in linked)
         {
-            var chain = MeterChain.Build(input.PropertyMeters, meterId);
+            var chain = cache?.Chain(input.PropertyMeters, meterId) ?? MeterChain.Build(input.PropertyMeters, meterId);
 
             // MeterIds identifies a meter position: any meter of the replacement chain may be the selected one.
             if (component.MeterIds.Count > 0 && !chain.Meters.Any(m => component.MeterIds.Contains(m.Id)))
@@ -349,7 +352,7 @@ public static class ChargeCalculator
         return wanted.Select(r => r.Kind).Distinct().Order();
     }
 
-    private static List<ChargeLine> TieredLines(ChargeInput input, TariffComponent component, TariffRate rate, Metered metered, decimal vatPercent, List<ChargeWarning> warnings)
+    private static List<ChargeLine> TieredLines(ChargeInput input, TariffComponent component, TariffRate rate, Metered metered, decimal vatPercent, List<ChargeWarning> warnings, ConsumptionCache? cache)
     {
         var alreadyUsed = 0m;
         var tierStart = rate.TierPeriod == TierPeriod.Year ? new DateOnly(input.Period.Year, 1, 1) : input.Period.FirstDay;
@@ -360,7 +363,7 @@ public static class ChargeCalculator
                 continue;
             }
 
-            var used = ConsumptionCalculator.Calculate(source.Chain, source.Kind, tierStart, start.Date);
+            var used = ConsumptionCalculator.Calculate(source.Chain, source.Kind, tierStart, start.Date, cache);
             if (used.IsComplete)
             {
                 alreadyUsed += used.Quantity;

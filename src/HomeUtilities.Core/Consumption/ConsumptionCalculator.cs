@@ -6,14 +6,16 @@ namespace HomeUtilities.Core.Consumption;
 /// <summary>Turns meter readings into consumption, handling rollover, meter replacement and gaps.</summary>
 public static class ConsumptionCalculator
 {
-    private sealed record Located(MeterReading Reading, int MeterIndex);
-
     /// <summary>
     /// Consumption between the latest reading on or before <paramref name="from"/> and the latest reading
     /// on or before <paramref name="to"/> over the register of the given kind.
     /// </summary>
     /// <exception cref="ArgumentException"><paramref name="to"/> is before <paramref name="from"/>.</exception>
-    public static ConsumptionResult Calculate(MeterChain chain, RegisterKind kind, DateOnly from, DateOnly to)
+    public static ConsumptionResult Calculate(MeterChain chain, RegisterKind kind, DateOnly from, DateOnly to) =>
+        Calculate(chain, kind, from, to, null);
+
+    /// <summary>Like <see cref="Calculate(MeterChain, RegisterKind, DateOnly, DateOnly)"/>, sharing the sorted readings of a run.</summary>
+    public static ConsumptionResult Calculate(MeterChain chain, RegisterKind kind, DateOnly from, DateOnly to, ConsumptionCache? cache)
     {
         ArgumentNullException.ThrowIfNull(chain);
         if (to < from)
@@ -21,7 +23,7 @@ public static class ConsumptionCalculator
             throw new ArgumentException("The end date is before the start date.", nameof(to));
         }
 
-        var readings = LocateReadings(chain, kind);
+        var readings = ReadingsOf(chain, kind, cache);
         return Compute(chain, kind, LatestOnOrBefore(readings, from), LatestOnOrBefore(readings, to), []);
     }
 
@@ -38,34 +40,34 @@ public static class ConsumptionCalculator
         MeterChain chain,
         RegisterKind kind,
         YearMonth period,
-        (int From, int To)? readingWindowDays)
+        (int From, int To)? readingWindowDays,
+        ConsumptionCache? cache = null)
     {
         ArgumentNullException.ThrowIfNull(chain);
 
         if (readingWindowDays is not { } days)
         {
-            return Calculate(chain, kind, period.AddMonths(-1).LastDay, period.LastDay);
+            return Calculate(chain, kind, period.AddMonths(-1).LastDay, period.LastDay, cache);
         }
 
-        var readings = LocateReadings(chain, kind);
+        var readings = ReadingsOf(chain, kind, cache);
         var warnings = new List<ConsumptionWarning>();
         var start = PickForWindow(readings, period.AddMonths(-1), days, null, warnings);
         var end = PickForWindow(readings, period, days, start, warnings);
         return Compute(chain, kind, start, end, warnings);
     }
 
-    private static Located? PickForWindow(List<Located> readings, YearMonth period, (int From, int To) days, Located? excluded, List<ConsumptionWarning> warnings)
+    private static LocatedReading? PickForWindow(List<LocatedReading> readings, YearMonth period, (int From, int To) days, LocatedReading? excluded, List<ConsumptionWarning> warnings)
     {
         var (from, to) = ReadingWindow.For(period, days.From, days.To);
-        var inside = readings.LastOrDefault(r => r.Reading.Date >= from && r.Reading.Date <= to);
+        var inside = Last(readings, r => r.Date >= from && r.Date <= to);
         if (inside is not null)
         {
             return inside;
         }
 
         var nextFrom = ReadingWindow.For(period.AddMonths(1), days.From, days.To).From;
-        var picked = readings.FirstOrDefault(r => r.Reading.Date > to && r.Reading.Date < nextFrom)
-            ?? readings.LastOrDefault(r => r.Reading.Date < from);
+        var picked = First(readings, r => r.Date > to && r.Date < nextFrom) ?? Last(readings, r => r.Date < from);
         if (picked is null || picked == excluded)
         {
             return null;
@@ -75,15 +77,56 @@ public static class ConsumptionCalculator
         return picked;
     }
 
-    /// <summary>Readings of the register of the given kind over all meters of the chain, ordered by date, then by meter position.</summary>
-    private static List<Located> LocateReadings(MeterChain chain, RegisterKind kind)
+    private static List<LocatedReading> ReadingsOf(MeterChain chain, RegisterKind kind, ConsumptionCache? cache)
     {
-        var result = new List<Located>();
+        if (cache is null)
+        {
+            return LocateReadings(chain, kind);
+        }
+
+        if (!cache.Readings.TryGetValue((chain, kind), out var readings))
+        {
+            cache.Readings[(chain, kind)] = readings = LocateReadings(chain, kind);
+        }
+
+        return readings;
+    }
+
+    private static LocatedReading? Last(List<LocatedReading> readings, Func<MeterReading, bool> match)
+    {
+        for (var i = readings.Count - 1; i >= 0; i--)
+        {
+            if (match(readings[i].Reading))
+            {
+                return readings[i];
+            }
+        }
+
+        return null;
+    }
+
+    private static LocatedReading? First(List<LocatedReading> readings, Func<MeterReading, bool> match)
+    {
+        foreach (var reading in readings)
+        {
+            if (match(reading.Reading))
+            {
+                return reading;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Readings of the register of the given kind over all meters of the chain, ordered by date, then by meter position.</summary>
+    private static List<LocatedReading> LocateReadings(MeterChain chain, RegisterKind kind)
+    {
+        var result = new List<LocatedReading>();
         for (var index = 0; index < chain.Meters.Count; index++)
         {
             foreach (var reading in RegisterReadings(chain.Meters[index], kind))
             {
-                result.Add(new Located(reading, index));
+                result.Add(new LocatedReading(reading, index));
             }
         }
 
@@ -134,10 +177,10 @@ public static class ConsumptionCalculator
         own.LastOrDefault(r => r.Kind == ReadingKind.Final)
         ?? own.LastOrDefault(r => r.Kind == ReadingKind.Estimated && r.Date == meter.RemovedOn);
 
-    private static Located? LatestOnOrBefore(List<Located> readings, DateOnly date) =>
-        readings.LastOrDefault(r => r.Reading.Date <= date);
+    private static LocatedReading? LatestOnOrBefore(List<LocatedReading> readings, DateOnly date) =>
+        Last(readings, r => r.Date <= date);
 
-    private static ConsumptionResult Compute(MeterChain chain, RegisterKind kind, Located? start, Located? end, List<ConsumptionWarning> warnings)
+    private static ConsumptionResult Compute(MeterChain chain, RegisterKind kind, LocatedReading? start, LocatedReading? end, List<ConsumptionWarning> warnings)
     {
         var segments = new List<ConsumptionSegment>();
         var complete = true;
@@ -159,19 +202,20 @@ public static class ConsumptionCalculator
             return Finish(start, end, segments, warnings, false);
         }
 
-        if (start.MeterIndex > end.MeterIndex)
+        var (first, last) = (start.Value, end.Value);
+        if (first.MeterIndex > last.MeterIndex)
         {
             warnings.Add(new(ConsumptionWarningCodes.NegativeConsumption));
             return Finish(start, end, segments, warnings, false);
         }
 
-        for (var i = start.MeterIndex; i <= end.MeterIndex && complete; i++)
+        for (var i = first.MeterIndex; i <= last.MeterIndex && complete; i++)
         {
             var meter = chain.Meters[i];
-            var own = RegisterReadings(meter, kind);
+            var own = i == first.MeterIndex && i == last.MeterIndex ? null : RegisterReadings(meter, kind);
 
-            MeterReading? segStart = i == start.MeterIndex ? start.Reading : FirstReading(own);
-            MeterReading? segEnd = i == end.MeterIndex ? end.Reading : LastReadingOf(meter, own);
+            MeterReading? segStart = i == first.MeterIndex ? first.Reading : FirstReading(own!);
+            MeterReading? segEnd = i == last.MeterIndex ? last.Reading : LastReadingOf(meter, own!);
 
             if (segStart is null)
             {
@@ -216,7 +260,7 @@ public static class ConsumptionCalculator
         return true;
     }
 
-    private static ConsumptionResult Finish(Located? start, Located? end, List<ConsumptionSegment> segments, List<ConsumptionWarning> warnings, bool complete)
+    private static ConsumptionResult Finish(LocatedReading? start, LocatedReading? end, List<ConsumptionSegment> segments, List<ConsumptionWarning> warnings, bool complete)
     {
         if (complete)
         {

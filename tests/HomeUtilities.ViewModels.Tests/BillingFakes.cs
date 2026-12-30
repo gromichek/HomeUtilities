@@ -60,8 +60,27 @@ internal sealed class FakeBillStore : IBillStore
 
     public IEnumerable<Bill> Stored => All.Where(b => !b.IsDeleted);
 
-    public Task<IReadOnlyList<Bill>> ListAsync(CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<Bill>>([.. Stored.Select(Copies.Of).OrderBy(b => b.Period)]);
+    /// <summary>How many bills the reads of this store have returned.</summary>
+    public int RowsRead { get; private set; }
+
+    /// <summary>How often every bill was read at once.</summary>
+    public int FullReads { get; private set; }
+
+    public Task<IReadOnlyList<Bill>> ListAsync(CancellationToken ct = default)
+    {
+        FullReads++;
+        return Rows(Stored);
+    }
+
+    public Task<IReadOnlyList<Bill>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default) =>
+        Rows(Stored.Where(b => ids.Contains(b.Id)));
+
+    private Task<IReadOnlyList<Bill>> Rows(IEnumerable<Bill> bills)
+    {
+        IReadOnlyList<Bill> rows = [.. bills.Select(Copies.Of).OrderBy(b => b.Period)];
+        RowsRead += rows.Count;
+        return Task.FromResult(rows);
+    }
 
     /// <summary>How often the bills of a contract were read.</summary>
     public int ContractReads { get; private set; }
@@ -69,13 +88,12 @@ internal sealed class FakeBillStore : IBillStore
     public Task<IReadOnlyList<Bill>> ListByContractAsync(Guid contractId, CancellationToken ct = default)
     {
         ContractReads++;
-        return Task.FromResult<IReadOnlyList<Bill>>([.. Stored.Where(b => b.ContractId == contractId && !b.IsDraft).Select(Copies.Of).OrderBy(b => b.Period)]);
+        return Rows(Stored.Where(b => b.ContractId == contractId && !b.IsDraft));
     }
 
     public Task<IReadOnlyList<Bill>> ListByPropertyAsync(Guid propertyId, YearMonth? from, YearMonth? to, CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<Bill>>([.. Stored
-            .Where(b => b.PropertyId == propertyId && !b.IsDraft && (from is null || b.Period >= from) && (to is null || b.Period <= to))
-            .Select(Copies.Of).OrderBy(b => b.Period)]);
+        Rows(Stored.Where(b =>
+            b.PropertyId == propertyId && !b.IsDraft && (from is null || b.Period >= from) && (to is null || b.Period <= to)));
 
     public Task<Bill?> GetAsync(Guid id, CancellationToken ct = default) =>
         Task.FromResult(Stored.FirstOrDefault(b => b.Id == id) is { } bill ? Copies.Of(bill) : null);
@@ -114,8 +132,23 @@ internal sealed class FakePaymentStore : IPaymentStore
     /// <summary>Adds a ready payment (test arrangement).</summary>
     public void Add(Payment payment) => All.Add(payment);
 
-    public Task<IReadOnlyList<Payment>> ListAsync(CancellationToken ct = default) =>
-        Task.FromResult<IReadOnlyList<Payment>>([.. Stored.Select(Copies.Of).OrderBy(p => p.PaidOn)]);
+    /// <summary>How often every payment was read at once.</summary>
+    public int FullReads { get; private set; }
+
+    public Task<IReadOnlyList<Payment>> ListAsync(CancellationToken ct = default)
+    {
+        FullReads++;
+        return Task.FromResult<IReadOnlyList<Payment>>([.. Stored.Select(Copies.Of).OrderBy(p => p.PaidOn)]);
+    }
+
+    public Task<IReadOnlyDictionary<Guid, decimal>> SumAllocationsAsync(
+        IReadOnlyCollection<Guid> billIds, Guid exceptPaymentId, CancellationToken ct = default) =>
+        Task.FromResult<IReadOnlyDictionary<Guid, decimal>>(Stored
+            .Where(p => p.Id != exceptPaymentId)
+            .SelectMany(p => p.Allocations)
+            .Where(a => !a.IsDeleted && billIds.Contains(a.BillId))
+            .GroupBy(a => a.BillId)
+            .ToDictionary(g => g.Key, g => g.Sum(a => a.Amount)));
 
     /// <summary>How often the payments of a contract were read.</summary>
     public int ContractReads { get; private set; }
