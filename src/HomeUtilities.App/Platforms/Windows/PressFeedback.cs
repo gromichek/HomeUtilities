@@ -47,19 +47,33 @@ public static partial class PressFeedback
                     panel.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
                 }
             };
-            // Leaving the page (Back returns to it later) must not leave a row highlighted.
-            element.Unloaded += (_, _) => Reset();
-            element.SizeChanged += (_, _) => Resize();
             element.PointerEntered += OnEntered;
-            element.PointerExited += OnExited;
             element.PointerPressed += OnPressed;
-            element.PointerReleased += OnReleased;
-            element.PointerCanceled += OnLost;
-            element.PointerCaptureLost += OnLost;
+        }
+
+        private bool _wired;
+
+        // What is only needed once something is drawn is subscribed at the first hover or press: a page has many rows (T-066).
+        private void Wire()
+        {
+            if (_wired)
+            {
+                return;
+            }
+
+            _wired = true;
+            // Leaving the page (Back returns to it later) must not leave a row highlighted.
+            _element.Unloaded += (_, _) => Reset();
+            _element.SizeChanged += (_, _) => Resize();
+            _element.PointerExited += OnExited;
+            _element.PointerReleased += OnReleased;
+            _element.PointerCanceled += OnLost;
+            _element.PointerCaptureLost += OnLost;
         }
 
         private void OnEntered(object sender, PointerRoutedEventArgs e)
         {
+            Wire();
             if (e.Pointer.PointerDeviceType != PointerDeviceType.Touch)
             {
                 _hover = true;
@@ -81,6 +95,7 @@ public static partial class PressFeedback
 
         private void OnPressed(object sender, PointerRoutedEventArgs e)
         {
+            Wire();
             var point = e.GetCurrentPoint(_element);
             if (e.Pointer.PointerDeviceType == PointerDeviceType.Mouse && !point.Properties.IsLeftButtonPressed)
             {
