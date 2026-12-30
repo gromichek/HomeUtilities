@@ -140,6 +140,12 @@ internal static class FieldBorder
 
         foreach (var edit in alive)
         {
+            // The field of a page that was left can already be disposed while its managed object still waits for the collector.
+            if (edit.Handle == IntPtr.Zero)
+            {
+                continue;
+            }
+
             Apply(edit);
         }
     }
