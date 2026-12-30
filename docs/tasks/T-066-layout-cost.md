@@ -1,5 +1,5 @@
 # T-066: What the markup costs — measure, then keep only what helps
-Phase: 9 · Depends on: T-062 (#372) · Size: M · Owner 2026-12-30 · Runs on the owner's PC
+Phase: 9 · Depends on: T-062 (#372), T-067 merged · Size: M · Owner 2026-12-30 · Runs on the owner's PC
 
 ## Why
 After T-062 the database is not the reason for slow screens: the heaviest queries of a contract take about 1–3 ms in SQLite, a section shown again runs 0 SQL and still needs 50–230 ms, and the meter editor (9 commands,
@@ -20,6 +20,8 @@ row in PROGRESS and `docs/PERF_AUDIT_2026-11-09.md` first. What must never be se
 - a tap without a reaction: if the page comes later than about 100 ms, the tapped row or button must show at once that it was pressed;
 - a double tap that opens two editors;
 - a field that loses typed input, or a save that can run twice.
+
+**First priority: opening a contract from the property page** (owner 2026-12-30: the delay he feels most). When time or numbers force a choice, choose for this step.
 
 ## Scope — do
 ### Part 1: measure (no change of the app's behaviour)
