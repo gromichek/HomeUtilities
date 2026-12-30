@@ -260,29 +260,33 @@
                 </Border>
 
                 <!-- 2b. Quantities typed from the bill (tariff components of the basis "quantity from the bill"). -->
-                <Border Style="{StaticResource SectionCard}" IsVisible="{Binding ShowQuantities}">
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="{Binding Texts.QuantitiesHeader}" Style="{StaticResource SectionHeader}" />
-                        <Label Text="{Binding Texts.QuantitiesHint}" Style="{StaticResource MutedLabel}" FontSize="12" />
-                        <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding QuantityRows}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="vm:BillQuantityRowViewModel">
-                                    <VerticalStackLayout Spacing="4">
-                                        <Label Text="{Binding Label}" Style="{StaticResource MutedLabel}" />
-                                        <Entry Text="{Binding Text}" Keyboard="Numeric" MaxLength="{x:Static core:InputLimits.Number}" />
-                                        <Label Text="{Binding ErrorText}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" />
-                                        <!-- Optional line amount: stacked under the quantity so it fits a phone. -->
-                                        <Label Text="{Binding AmountLabel}" Style="{StaticResource MutedLabel}" />
-                                        <Entry Text="{Binding AmountText}" Keyboard="Numeric" MaxLength="{x:Static core:InputLimits.Number}" />
-                                        <Label Text="{Binding AmountHint}" Style="{StaticResource MutedLabel}" FontSize="12" />
-                                        <Label Text="{Binding AmountErrorText}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasAmountError}" />
-                                        <Label Text="{Binding WarningText}" Style="{StaticResource WarningLabel}" IsVisible="{Binding HasWarning}" />
-                                    </VerticalStackLayout>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
-                    </VerticalStackLayout>
-                </Border>
+                <views:Deferred IsNeeded="{Binding ShowQuantities}">
+                    <DataTemplate x:DataType="vm:BillEditViewModel">
+                        <Border Style="{StaticResource SectionCard}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{Binding Texts.QuantitiesHeader}" Style="{StaticResource SectionHeader}" />
+                                <Label Text="{Binding Texts.QuantitiesHint}" Style="{StaticResource MutedLabel}" FontSize="12" />
+                                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding QuantityRows}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:BillQuantityRowViewModel">
+                                            <VerticalStackLayout Spacing="4">
+                                                <Label Text="{Binding Label}" Style="{StaticResource MutedLabel}" />
+                                                <Entry Text="{Binding Text}" Keyboard="Numeric" MaxLength="{x:Static core:InputLimits.Number}" />
+                                                <Label Text="{Binding ErrorText}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" />
+                                                <!-- Optional line amount: stacked under the quantity so it fits a phone. -->
+                                                <Label Text="{Binding AmountLabel}" Style="{StaticResource MutedLabel}" />
+                                                <Entry Text="{Binding AmountText}" Keyboard="Numeric" MaxLength="{x:Static core:InputLimits.Number}" />
+                                                <Label Text="{Binding AmountHint}" Style="{StaticResource MutedLabel}" FontSize="12" />
+                                                <Label Text="{Binding AmountErrorText}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasAmountError}" />
+                                                <Label Text="{Binding WarningText}" Style="{StaticResource WarningLabel}" IsVisible="{Binding HasWarning}" />
+                                            </VerticalStackLayout>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </views:Deferred>
 
                 <!-- 2c. Payment: status, the Paid quick action, the payments of the bill. Right after the amounts for an existing bill (R-23). -->
                 <Border Style="{StaticResource SectionCard}" IsVisible="{Binding ShowPaymentCard}">
@@ -356,49 +360,53 @@
                 </Border>
 
                 <!-- 3. Comparison with the calculation (contracts with a tariff). -->
-                <Border Style="{StaticResource SectionCard}" IsVisible="{Binding ShowComparison}">
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="{Binding Texts.ComparisonHeader}" Style="{StaticResource SectionHeader}" />
+                <views:Deferred IsNeeded="{Binding ShowComparison}">
+                    <DataTemplate x:DataType="vm:BillEditViewModel">
+                        <Border Style="{StaticResource SectionCard}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{Binding Texts.ComparisonHeader}" Style="{StaticResource SectionHeader}" />
 
-                        <Label Text="{Binding BasisLabel}" Style="{StaticResource MutedLabel}" />
-                        <Label Text="{Binding CalculatedText}" />
-                        <Label Text="{Binding ActualInfoText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding ShowActualInfo}" />
+                                <Label Text="{Binding BasisLabel}" Style="{StaticResource MutedLabel}" />
+                                <Label Text="{Binding CalculatedText}" />
+                                <Label Text="{Binding ActualInfoText}" Style="{StaticResource MutedLabel}" IsVisible="{Binding ShowActualInfo}" />
 
-                        <VerticalStackLayout Spacing="2" IsVisible="{Binding ShowDifference}">
-                            <Label Text="{Binding Texts.DifferenceLabel}" Style="{StaticResource MutedLabel}" />
-                            <Label Text="{Binding DifferenceText}">
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" x:DataType="vm:BillEditViewModel" Binding="{Binding DifferenceHigher}" Value="True">
-                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
-                                    </DataTrigger>
-                                    <DataTrigger TargetType="Label" x:DataType="vm:BillEditViewModel" Binding="{Binding DifferenceLower}" Value="True">
-                                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" />
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
-                        </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="2" IsVisible="{Binding ShowDifference}">
+                                    <Label Text="{Binding Texts.DifferenceLabel}" Style="{StaticResource MutedLabel}" />
+                                    <Label Text="{Binding DifferenceText}">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" x:DataType="vm:BillEditViewModel" Binding="{Binding DifferenceHigher}" Value="True">
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource ErrorLight}, Dark={StaticResource ErrorDark}}" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label" x:DataType="vm:BillEditViewModel" Binding="{Binding DifferenceLower}" Value="True">
+                                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource SuccessLight}, Dark={StaticResource SuccessDark}}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </VerticalStackLayout>
 
-                        <Label Text="{Binding ComparisonNote}" Style="{StaticResource WarningLabel}" IsVisible="{Binding ShowComparisonNote}" />
+                                <Label Text="{Binding ComparisonNote}" Style="{StaticResource WarningLabel}" IsVisible="{Binding ShowComparisonNote}" />
 
-                        <VerticalStackLayout Spacing="2" IsVisible="{Binding MeteredText, Converter={StaticResource HasText}}">
-                            <Label Text="{Binding Texts.MeteredLabel}" Style="{StaticResource MutedLabel}" />
-                            <Label Text="{Binding MeteredText}" />
-                        </VerticalStackLayout>
-                        <VerticalStackLayout Spacing="2" IsVisible="{Binding ShowQuantityDifference}">
-                            <Label Text="{Binding Texts.LossesLabel}" Style="{StaticResource MutedLabel}" />
-                            <Label Text="{Binding QuantityDifferenceText}" />
-                        </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="2" IsVisible="{Binding MeteredText, Converter={StaticResource HasText}}">
+                                    <Label Text="{Binding Texts.MeteredLabel}" Style="{StaticResource MutedLabel}" />
+                                    <Label Text="{Binding MeteredText}" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="2" IsVisible="{Binding ShowQuantityDifference}">
+                                    <Label Text="{Binding Texts.LossesLabel}" Style="{StaticResource MutedLabel}" />
+                                    <Label Text="{Binding QuantityDifferenceText}" />
+                                </VerticalStackLayout>
 
-                        <VerticalStackLayout Spacing="4" IsVisible="{Binding ShowSnapshotChanged}">
-                            <Label Text="{Binding SnapshotChangedText}" Style="{StaticResource WarningLabel}" />
-                            <Button Text="{Binding Texts.UpdateSnapshotText}" Command="{Binding UpdateSnapshotCommand}"
-                                    Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" views:CompactFill.Enabled="True" />
-                        </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="4" IsVisible="{Binding ShowSnapshotChanged}">
+                                    <Label Text="{Binding SnapshotChangedText}" Style="{StaticResource WarningLabel}" />
+                                    <Button Text="{Binding Texts.UpdateSnapshotText}" Command="{Binding UpdateSnapshotCommand}"
+                                            Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" views:CompactFill.Enabled="True" />
+                                </VerticalStackLayout>
 
-                        <Button Text="{Binding Texts.ShowChargesText}" Command="{Binding ShowChargesCommand}"
-                                Style="{StaticResource TextButton}" HorizontalOptions="Start" />
-                    </VerticalStackLayout>
-                </Border>
+                                <Button Text="{Binding Texts.ShowChargesText}" Command="{Binding ShowChargesCommand}"
+                                        Style="{StaticResource TextButton}" HorizontalOptions="Start" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </views:Deferred>
 
                 <!-- 4. Lines (collapsed by default) -->
                 <Border Style="{StaticResource SectionCard}">
@@ -451,30 +459,34 @@
                 </Border>
 
                 <!-- 5. Custom fields of the contract -->
-                <Border Style="{StaticResource SectionCard}" IsVisible="{Binding HasFields}">
-                    <VerticalStackLayout Spacing="8">
-                        <Label Text="{Binding Texts.FieldsHeader}" Style="{StaticResource SectionHeader}" />
-                        <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding FieldRows}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="vm:CustomFieldValueRowViewModel">
-                                    <VerticalStackLayout Spacing="4">
-                                        <Label Text="{Binding Name}" Style="{StaticResource MutedLabel}" />
-                                        <Entry Text="{Binding Text}" MaxLength="500" IsVisible="{Binding IsText}" />
-                                        <Entry Text="{Binding Text}" Keyboard="Numeric" MaxLength="{x:Static core:InputLimits.Number}" IsVisible="{Binding IsNumber}" />
-                                        <VerticalStackLayout Spacing="4" IsVisible="{Binding IsDate}">
-                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                                                <Switch IsToggled="{Binding HasDate}" />
-                                                <Label Grid.Column="1" Text="{Binding DateSetText}" VerticalOptions="Center" />
-                                            </Grid>
-                                            <views:DateField Date="{Binding Date, Converter={StaticResource DateOnly}}" IsVisible="{Binding HasDate}" />
-                                        </VerticalStackLayout>
-                                        <Label Text="{Binding ErrorText}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" />
-                                    </VerticalStackLayout>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
-                        </VerticalStackLayout>
-                    </VerticalStackLayout>
-                </Border>
+                <views:Deferred IsNeeded="{Binding HasFields}">
+                    <DataTemplate x:DataType="vm:BillEditViewModel">
+                        <Border Style="{StaticResource SectionCard}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{Binding Texts.FieldsHeader}" Style="{StaticResource SectionHeader}" />
+                                <VerticalStackLayout Spacing="12" BindableLayout.ItemsSource="{Binding FieldRows}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:CustomFieldValueRowViewModel">
+                                            <VerticalStackLayout Spacing="4">
+                                                <Label Text="{Binding Name}" Style="{StaticResource MutedLabel}" />
+                                                <Entry Text="{Binding Text}" MaxLength="500" IsVisible="{Binding IsText}" />
+                                                <Entry Text="{Binding Text}" Keyboard="Numeric" MaxLength="{x:Static core:InputLimits.Number}" IsVisible="{Binding IsNumber}" />
+                                                <VerticalStackLayout Spacing="4" IsVisible="{Binding IsDate}">
+                                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                        <Switch IsToggled="{Binding HasDate}" />
+                                                        <Label Grid.Column="1" Text="{Binding DateSetText}" VerticalOptions="Center" />
+                                                    </Grid>
+                                                    <views:DateField Date="{Binding Date, Converter={StaticResource DateOnly}}" IsVisible="{Binding HasDate}" />
+                                                </VerticalStackLayout>
+                                                <Label Text="{Binding ErrorText}" Style="{StaticResource ErrorLabel}" IsVisible="{Binding HasError}" />
+                                            </VerticalStackLayout>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </views:Deferred>
 
                 <!-- 6. Document: PDF or photo of the bill -->
                 <Border Style="{StaticResource SectionCard}">
